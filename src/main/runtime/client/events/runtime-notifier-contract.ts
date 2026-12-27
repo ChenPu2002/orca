@@ -7,6 +7,7 @@ import type { SleepingMailChange } from '../../../../shared/workspace/lifecycle/
 import type { BotChangeScope } from '../../../../shared/bots/core/bot-change-scope'
 import type { WorkspaceMetadataSet } from '../../../../shared/worktree/metadata/workspace-metadata-set'
 import type { WorkspaceCleanupRunFinishedEvent } from '../../../../shared/workspace-cleanup/workspace-cleanup-run'
+import type { WorktreeRemovedEvent } from '#shared/worktree/removal/worktree-removed-event'
 import type {
   RuntimeEditorTabReveal,
   RuntimeFileOpenPosition
@@ -74,6 +75,8 @@ export type RuntimeNotifier = {
     options?: { invalidateGitScans?: boolean }
   ): void
   workspaceMetadataSet?(set: WorkspaceMetadataSet): void
+  /** A workspace's checkout finished deleting; windows drop its id-keyed rows and state without awaiting a listing. */
+  workspaceRemoved?(event: WorktreeRemovedEvent): void
   worktreeBaseStatus?(event: WorktreeBaseStatusEvent): void
   worktreeRemoteBranchConflict?(event: WorktreeRemoteBranchConflictEvent): void
   reposChanged(): void

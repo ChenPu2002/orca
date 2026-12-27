@@ -77,3 +77,13 @@ export function getAuthoritativelyRemovedWorktreeIds(
 ): Set<string> | undefined {
   return authoritativelyRemovedWorktreeIdsByHost.get(hostId)
 }
+
+/** Whether any host's removal memory holds the id; a scan that lists the path again retracts it. */
+export function isRememberedRemovedWorktree(worktreeId: string): boolean {
+  for (const removed of authoritativelyRemovedWorktreeIdsByHost.values()) {
+    if (removed.has(worktreeId)) {
+      return true
+    }
+  }
+  return false
+}

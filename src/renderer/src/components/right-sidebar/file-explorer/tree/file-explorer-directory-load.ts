@@ -15,7 +15,10 @@ import {
   withoutFileExplorerDirError,
   type FileExplorerLoadingDirsUpdater
 } from './file-explorer-dir-load-state'
-import { describeFileExplorerReadError } from '../panel/file-explorer-read-error'
+import {
+  describeFileExplorerReadError,
+  isFileExplorerDirMissingError
+} from '../panel/file-explorer-read-error'
 import { parseWslUncPath } from '../../../../../../shared/file-access/wsl-paths'
 import {
   fileExplorerWakeReadToAwait,
@@ -124,6 +127,20 @@ export async function loadFileExplorerDir({
   } catch (error) {
     if (!dirLoadTracker.isCurrent(loadToken)) {
       return false
+    }
+    // A root that no longer exists is a removed workspace, not a failed read: an ENOENT listing
+    // cannot be retried into existence, so it lands as the missing-folder status instead.
+    if (depth === -1 && isFileExplorerDirMissingError(error)) {
+      noteFileExplorerRootListed(dirPath)
+      setRootError(null)
+      setSourceWorkspaceId(activeWorktreeId?.trim() || null)
+      setDirCache((prev) => {
+        const { error: _dropped, more: _spent, ...previous } = prev[dirPath] ?? { children: [] }
+        return { ...prev, [dirPath]: { ...previous, children: [], missingOnDisk: true } }
+      })
+      updateLoadingDirPaths((prev) => clearFileExplorerDirsLoading(prev, [dirPath]))
+      settleWakeRead?.('listed')
+      return true
     }
     if (depth === -1) {
       // Preserve root errors so authorization/path failures cannot look like empty worktrees.

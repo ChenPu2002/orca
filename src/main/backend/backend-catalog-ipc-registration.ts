@@ -113,6 +113,7 @@ export function registerBackendCatalogIpcHandlers(options: {
       void hostSend(null, 'worktrees:changed', [renamed ? { repoId, renamed } : { repoId }])
     },
     workspaceMetadataSet: (set) => void hostSend(null, 'worktrees:metadataSet', [set]),
+    workspaceRemoved: (event) => void hostSend(null, 'worktrees:removed', [event]),
     workspaceCleanupRunFinished: (run) =>
       void hostSend(null, 'workspaceCleanup:runFinished', [run]),
     codexHistorySizeChanged: () =>

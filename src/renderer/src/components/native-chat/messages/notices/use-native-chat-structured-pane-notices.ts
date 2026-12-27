@@ -12,6 +12,7 @@ import {
   movedProjectChatAction,
   readMovedProjectChat
 } from '@/lib/agent-session/launch/structured-chat-moved-project'
+import { readRemovedWorkspaceChat } from '@/lib/agent-session/launch/structured-chat-removed-workspace'
 import { useNativeChatHostSetup } from '../../host-access/native-chat-host-setup'
 import {
   nativeChatAgySignedOutBeforeSend,
@@ -178,6 +179,14 @@ export function useNativeChatStructuredPaneNotices({
     useShallow((s) => readMovedProjectChat(s, ownerWorktreeId)),
     null
   )
+  // A launch that cannot succeed needs its terminal words, so read this exactly when one shows.
+  const removedWorkspace = useAppStoreFieldsWhen(
+    provisionalLaunch.lifecycle === 'failed' ||
+      provisionalLaunch.lifecycle === 'visibility-unknown',
+    ['worktreesByRepo', 'detectedWorktreesByRepo', 'folderWorkspaces'],
+    (s) => readRemovedWorkspaceChat(s, ownerWorktreeId),
+    false
+  )
   // While Install shows, it says what to do; a start failure's "send again" or Retry can't help.
   const notices = structuredSessionNotices(
     {
@@ -201,7 +210,8 @@ export function useNativeChatStructuredPaneNotices({
       movedProject: movedChat && {
         chat: movedChat,
         action: movedProjectChatAction(movedChat, props, t)
-      }
+      },
+      removedWorkspace
     },
     t
   )

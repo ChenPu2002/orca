@@ -25774,6 +25774,9 @@
       "movedProjectChat": {
         "text": "This project moved to the {{distro}} host, so new chats start there.",
         "open": "New chat there"
+      },
+      "removedWorkspaceChat": {
+        "text": "This workspace was removed with its chat session, so this chat can no longer start here."
       }
     },
     "tab": {
@@ -28472,7 +28475,9 @@
       "scopeExplanation": "The folder picker changes what you see, not which files are checked out. Repository root includes the checked-out root and ancestor files.",
       "folderLoadError": "Could not load this folder:",
       "emptyFolder": "No files in this folder",
-      "combinedSearchExplanation": "Search covers files present on disk."
+      "combinedSearchExplanation": "Search covers files present on disk.",
+      "folderGone": "This folder no longer exists",
+      "workspaceGone": "This workspace’s folder no longer exists"
     },
     "trashFailed": {
       "titleRecycleBin": "Couldn't move '{{name}}' to the Recycle Bin. Delete it permanently?",

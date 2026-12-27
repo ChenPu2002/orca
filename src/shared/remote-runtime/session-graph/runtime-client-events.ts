@@ -15,6 +15,7 @@ import type { WorkspaceMetadataSet } from '../../worktree/metadata/workspace-met
 import type { SidebarInputsChangedEvent } from '../../sidebar-list/feed/sidebar-inputs-feed-contract'
 import type { BrowserClientHostRequestEvent } from '../../browser/client-hosting/browser-client-host-request-protocol'
 import type { WorkspaceCleanupRunFinishedEvent } from '../../workspace-cleanup/workspace-cleanup-run'
+import type { WorktreeRemovedEvent } from '../../worktree/removal/worktree-removed-event'
 
 export type RuntimeClientEvent =
   | {
@@ -44,6 +45,8 @@ export type RuntimeClientEvent =
     }
   /** An agent row changed (coalesced, no ids); phones re-read worktree.ps. Sent only while the sidebar feed is off. */
   | { type: 'worktreeRowsChanged' }
+  /** A workspace's checkout finished deleting on this host; clients retire its id-keyed state. Old clients drop it. */
+  | ({ type: 'workspaceRemoved' } & WorktreeRemovedEvent)
   // Why: addressed workspace metadata; old clients drop the unknown type and see it on their next listing.
   | ({ type: 'workspaceMetadataSet' } & WorkspaceMetadataSet)
   /** What mobileRelay.hosts.list answers changed; phones re-read it instead of polling. */

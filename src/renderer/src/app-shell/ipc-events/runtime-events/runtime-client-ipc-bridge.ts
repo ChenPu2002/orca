@@ -40,6 +40,7 @@ import {
 } from '@/store/host-catalog/endpoint-catalog-adoption'
 import { createRuntimeClientEventsSync } from './runtime-client-events-sync'
 import { createRuntimeProjectCatalogRefreshScheduler } from '@/app-shell/ipc-events/workspace-catalog/runtime-project-catalog-refresh'
+import { applyWorktreeRemovedEvent } from '@/app-shell/ipc-events/workspace-catalog/worktree-removed-event-apply'
 import {
   buildRuntimeClientEventEnvironmentKey,
   createRuntimeEnvironmentStoreSyncSubscriber,
@@ -126,6 +127,14 @@ export function registerRuntimeClientIpcBridge(
     }
     if (event.type === 'reposChanged') {
       requestProjectRefresh(environmentId)
+      return
+    }
+    if (event.type === 'workspaceRemoved') {
+      // The host named the workspace it deleted; retire this window's rows for it without a refetch.
+      applyWorktreeRemovedEvent({
+        ...event,
+        hostId: event.hostId ?? toRuntimeExecutionHostId(environmentId)
+      })
       return
     }
     if (event.type === 'agentCliUpdateFinished') {

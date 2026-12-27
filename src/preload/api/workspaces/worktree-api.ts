@@ -5,6 +5,7 @@ import type {
 } from '../../../shared/folder-workspaces/folder-workspace-create'
 import type { ConfirmedDraft } from '#shared/workspace-session/confirmed-drafts'
 import type { WorktreeUnreadChange } from '../../../shared/worktree/metadata/worktree-unread-change'
+import type { WorktreeRemovedEvent } from '#shared/worktree/removal/worktree-removed-event'
 import type { WorkspaceMetadataSet } from '../../../shared/worktree/metadata/workspace-metadata-set'
 import type { SparsePresetFailure } from '../../../shared/worktree/creation/sparse-preset-failure'
 import type {
@@ -203,6 +204,8 @@ export type WorktreeApi = {
   }) => Promise<BranchAutoRenameRetryResult | null>
   onBranchAutoRenameAttempt: (callback: (event: BranchAutoRenameAttemptEvent) => void) => () => void
   onChanged: (callback: (data: { repoId: string }) => void) => () => void
+  /** A checkout-deleting removal finished for this workspace; absent on clients that hear it only through listings. */
+  onRemoved?: (callback: (data: WorktreeRemovedEvent) => void) => () => void
   onGitStatusMetadataChanged: (
     callback: (data: GitStatusMetadataChangedEvent) => void
   ) => () => void

@@ -15,3 +15,11 @@ export function describeFileExplorerReadError(error: unknown): string {
   const missingDistro = findWslDistroNotInstalledRefusal(message)
   return missingDistro ? wslDistroNotInstalledReadMessage(missingDistro) : message
 }
+
+/** Node's raw ENOENT for a directory listing: the folder itself is gone, not unreadable. */
+export function isFileExplorerDirMissingError(error: unknown): boolean {
+  if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
+    return true
+  }
+  return /ENOENT[^\n]*scandir/.test(errorMessage(error))
+}

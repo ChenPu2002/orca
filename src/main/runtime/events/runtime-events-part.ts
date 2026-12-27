@@ -1,5 +1,6 @@
 import type { ActivityMarks } from '#shared/agent-status/activity-marks/activity-mark-patch'
 import type { AutomationsChangedPayload } from '#shared/remote-runtime/session-graph/runtime-client-events'
+import type { WorktreeRemovedEvent } from '#shared/worktree/removal/worktree-removed-event'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '#shared/sidebar-list/feed/sidebar-inputs-switch'
 import type { WorkspaceCleanupRunFinishedEvent } from '#shared/workspace-cleanup/workspace-cleanup-run'
 import type { WorkspaceMetadataSet } from '#shared/worktree/metadata/workspace-metadata-set'
@@ -102,6 +103,11 @@ export class RuntimeEventsPart implements RuntimeEvents {
 
   notifyReposChanged(): void {
     this.workspaceChanges.notifyReposChanged()
+  }
+
+  /** Unlike the coarse repoId refetch, this names the workspace so id-keyed surfaces can retire at once. */
+  notifyWorkspaceRemoved(event: WorktreeRemovedEvent): void {
+    this.workspaceChanges.notifyWorkspaceRemoved(event)
   }
 
   notifyAutomationsChanged(payload?: AutomationsChangedPayload): void {

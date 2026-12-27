@@ -185,6 +185,14 @@ export function FileExplorerFilesTreePane({
           error={hasError ? treeError : null}
           isEmpty={isEmptyState && !isLoading && !hasError}
           scopedToFolder={!!displayRootPath && displayRootPath !== worktreePath}
+          emptyMessage={
+            // A scoped display root can be any folder, so only the workspace root names the workspace.
+            rootCache?.missingOnDisk
+              ? displayRootPath && displayRootPath !== worktreePath
+                ? t('fileExplorer.root.folderGone', 'This folder no longer exists')
+                : t('fileExplorer.root.workspaceGone', 'This workspace’s folder no longer exists')
+              : undefined
+          }
           wslHostsTurnedOff={wslHostsTurnedOff}
           stoppedWslHost={stoppedWslHost}
           startingWslDistro={startingWslDistro}

@@ -202,6 +202,19 @@ export class WorkspaceRemovalPart implements WorkspaceRemoval {
     this.deps.catalog.invalidateResolvedWorktreeCache()
     this.deps.catalog.invalidateWorktreeScanCacheForRepo(repoId)
     invalidateAuthorizedRootsCacheForRepo(store, repoId)
+    // An archived checkout keeps its row for restore, and a same-id owner on another host keeps the
+    // workspace; every other purge took it for good, and windows hear the id directly instead of
+    // waiting for a repo listing to drop it.
+    const sameIdOwnerSurvives =
+      Boolean(removalHostId && meta?.hostId && meta.hostId !== removalHostId) ||
+      Boolean(removalHostId && hasWorktreeRemovalRepoOwnerOnOtherHost(store, repoId, removalHostId))
+    if (!meta?.archivedCheckout && !sameIdOwnerSurvives) {
+      this.deps.events.notifyWorkspaceRemoved({
+        worktreeId,
+        repoId,
+        hostId: removalHostId ?? null
+      })
+    }
     await metadataAndHistory
   }
 

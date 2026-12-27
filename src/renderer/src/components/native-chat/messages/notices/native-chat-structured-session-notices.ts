@@ -19,6 +19,7 @@ import {
   movedProjectChatText,
   type MovedProjectChat
 } from '@/lib/agent-session/launch/structured-chat-moved-project'
+import { removedWorkspaceChatText } from '@/lib/agent-session/launch/structured-chat-removed-workspace'
 import type { AgentSessionRefusalReference } from '../../../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { agentSessionRefusalNamesTooOldCli } from '../../../../../../shared/agent-session/failures/agent-session-write-failure'
 import { joinSentences } from '../../../../../../shared/text/sentence-joining'
@@ -46,7 +47,8 @@ function nativeChatLaunchNotice(
     setup = null,
     wslHostOffer = null,
     wslHostOfferSettingUp = false,
-    movedProject = null
+    movedProject = null,
+    removedWorkspace = false
   }: {
     lifecycle: StructuredAgentSessionLaunchLifecycle | null
     failure?: StructuredLaunchFailure | null
@@ -60,6 +62,8 @@ function nativeChatLaunchNotice(
     wslHostOffer?: WslHostChatOffer | null
     wslHostOfferSettingUp?: boolean
     movedProject?: MovedProjectChatNotice | null
+    /** The workspace's checkout finished deleting; its folder is gone, so Retry cannot succeed. */
+    removedWorkspace?: boolean
   },
   t: Translate = translate
 ): NativeChatComposerNotice | null {
@@ -79,6 +83,14 @@ function nativeChatLaunchNotice(
       kind: 'error',
       text: joinSentences([message, movedProjectChatText(movedProject.chat, t)]),
       action: movedProject.action
+    }
+  }
+  if (removedWorkspace) {
+    // The folder is gone with the session that owned it; no action can start this chat again.
+    return {
+      key: 'launch',
+      kind: 'error',
+      text: joinSentences([message, removedWorkspaceChatText(t)])
     }
   }
   if (lifecycle === 'failed' && wslHostOffer) {
@@ -168,7 +180,8 @@ export function structuredSessionNotices(
     hostPermission = null,
     wslHostOffer = null,
     wslHostOfferSettingUp = false,
-    movedProject = null
+    movedProject = null,
+    removedWorkspace = false
   }: {
     launch: {
       lifecycle: StructuredAgentSessionLaunchLifecycle | null
@@ -187,6 +200,8 @@ export function structuredSessionNotices(
     /** This distro's host is being set up, so its button shows busy. */
     wslHostOfferSettingUp?: boolean
     movedProject?: MovedProjectChatNotice | null
+    /** The workspace's checkout finished deleting; its folder is gone, so Retry cannot succeed. */
+    removedWorkspace?: boolean
   },
   t?: Translate
 ): NativeChatComposerNotice[] {
@@ -201,7 +216,8 @@ export function structuredSessionNotices(
       setup,
       wslHostOffer,
       wslHostOfferSettingUp,
-      movedProject
+      movedProject,
+      removedWorkspace
     },
     t
   )

@@ -36,6 +36,8 @@ export type RuntimeEvents = {
   /** The host's activity marks while no window owns verdicts (not even withheld during reload); null otherwise. */
   readWindowlessMarks(): ActivityMarks | null
   notifyWorktreesChanged: WorkspaceChangeNotices['notifyWorktreesChanged']
+  /** A workspace's checkout finished deleting; windows and clients drop its id-keyed state at once. */
+  notifyWorkspaceRemoved: WorkspaceChangeNotices['notifyWorkspaceRemoved']
   notifyReposChanged(): void
   notifyBranchRenamed(repoId: string): void
   notifyFolderWorkspaceChanged(): void

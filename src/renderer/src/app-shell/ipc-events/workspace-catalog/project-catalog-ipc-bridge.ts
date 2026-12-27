@@ -9,6 +9,7 @@ import { refreshBotHost } from '@/lib/bot-catalog'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { patchDetectedWorktreeHeadIdentities } from '@/store/slices/worktrees/listing/detected-worktree-head-identity'
 import { refreshChangedNonRuntimeRepoWorktrees } from '@/store/slices/worktrees/listing/changed-repo-worktree-listing'
+import { applyWorktreeRemovedEvent } from './worktree-removed-event-apply'
 
 // A project changed outside this window (CLI, another client) arrives only through repos:changed, and the
 // sidebar's repo-count refresh misses it while Settings, Activity or Space unmount the sidebar (#50832).
@@ -71,6 +72,10 @@ export function registerProjectCatalogIpcBridge(
       }
     )
   )
+
+  if (window.api.worktrees.onRemoved) {
+    unsubs.push(window.api.worktrees.onRemoved(applyWorktreeRemovedEvent))
+  }
 
   if (window.api.worktrees.onMetadataSet) {
     unsubs.push(window.api.worktrees.onMetadataSet(applyLocalWorktreeMetadataSet))

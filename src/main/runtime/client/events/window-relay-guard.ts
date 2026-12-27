@@ -52,6 +52,7 @@ export const WINDOW_RELAY_TABLE: { [M in NotifierMethod]-?: WindowRelayRow<M> } 
   automationsChanged: 'host',
   worktreesChanged: 'host',
   workspaceMetadataSet: 'host',
+  workspaceRemoved: 'host',
   worktreeBaseStatus: 'host',
   worktreeRemoteBranchConflict: 'host',
   reposChanged: 'host',

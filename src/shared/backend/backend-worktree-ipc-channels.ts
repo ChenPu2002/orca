@@ -78,6 +78,7 @@ export const CATALOG_BROADCASTS = [
   'repos:changed',
   'sparsePresets:changed',
   'worktrees:changed',
+  'worktrees:removed',
   'worktrees:gitStatusMetadataChanged',
   'worktrees:headIdentitiesChanged',
   'worktrees:metadataSet',

@@ -48,6 +48,7 @@ export function ensureProcessRuntimeNotifier(
       targets.sendToAllFull('worktrees:changed', renamed ? { repoId, renamed } : { repoId })
     },
     workspaceMetadataSet: (set) => targets.sendToAllFull('worktrees:metadataSet', set),
+    workspaceRemoved: (event) => targets.sendToAllFull('worktrees:removed', event),
     reposChanged: () => targets.sendToAllFull('repos:changed'),
     browserProfilesChanged: () => targets.sendToAllFull('browser:session:profilesChanged'),
     automationsChanged: (payload) => targets.sendToAllFull('automations:changed', payload),

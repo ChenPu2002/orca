@@ -6,6 +6,7 @@ import type {
 } from '#shared/remote-runtime/session-graph/runtime-client-events'
 import type { Repo } from '#shared/repository/repo-types'
 import type { WorkspaceCleanupRunFinishedEvent } from '#shared/workspace-cleanup/workspace-cleanup-run'
+import type { WorktreeRemovedEvent } from '#shared/worktree/removal/worktree-removed-event'
 import { composeWorktreeId } from '#shared/worktree/id'
 import type { WorktreeSortOrderUpdate } from '#shared/worktree/metadata/sort-order-update'
 import type { WorkspaceMetadataSet } from '#shared/worktree/metadata/workspace-metadata-set'
@@ -21,6 +22,7 @@ type CatalogDesktopSink = Pick<
   | 'reposChanged'
   | 'worktreesChanged'
   | 'workspaceMetadataSet'
+  | 'workspaceRemoved'
   | 'workspaceCleanupRunFinished'
   | 'codexHistorySizeChanged'
 >
@@ -78,6 +80,13 @@ export class WorkspaceChangeNotices {
     const desktop = this.host.getNotifier() ?? this.desktopSink
     desktop?.workspaceMetadataSet?.(set)
     this.host.emitClientEvent({ type: 'workspaceMetadataSet', ...set })
+  }
+
+  /** A checkout-deleting removal finished; windows and clients retire that id's rows and state without awaiting a listing. */
+  notifyWorkspaceRemoved(event: WorktreeRemovedEvent): void {
+    const desktop = this.host.getNotifier() ?? this.desktopSink
+    desktop?.workspaceRemoved?.(event)
+    this.host.emitClientEvent({ type: 'workspaceRemoved', ...event })
   }
 
   notifyReposChanged(): void {

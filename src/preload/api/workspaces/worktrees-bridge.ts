@@ -11,6 +11,7 @@ import type {
 } from '../../../shared/worktree/types'
 import type { PreloadApi } from '../../api-types'
 import type { WorktreeUnreadChange } from '../../../shared/worktree/metadata/worktree-unread-change'
+import type { WorktreeRemovedEvent } from '#shared/worktree/removal/worktree-removed-event'
 import type { WorkspaceMetadataSet } from '../../../shared/worktree/metadata/workspace-metadata-set'
 import type { BranchAutoRenameAttemptEvent } from '../../../shared/worktree/branch-auto-rename-attempt'
 
@@ -103,6 +104,12 @@ export const worktreesApi = {
       data: { repoId: string; renamed?: { oldWorktreeId: string; newWorktreeId: string } }
     ) => callback(data)
     return subscribeToIpc('worktrees:changed', listener)
+  },
+
+  onRemoved: (callback: (data: WorktreeRemovedEvent) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, data: WorktreeRemovedEvent) =>
+      callback(data)
+    return subscribeToIpc('worktrees:removed', listener)
   },
 
   onGitStatusMetadataChanged: (

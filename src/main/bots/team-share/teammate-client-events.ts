@@ -86,6 +86,7 @@ export const TEAMMATE_CLIENT_EVENT_DECISIONS: { [T in RuntimeClientEvent['type']
   },
   linearLinkedIssueUpdated: byWorkspace((event) => event.worktreeId),
   workspaceMetadataSet: byWorkspace((event) => event.worktreeId),
+  workspaceRemoved: byWorkspace((event) => event.worktreeId),
   orchestrationSessionWorkersChanged: byWorkspace((event) => chatWorkspaceOf(event.sessionId)),
   botsChanged: (event, { botId }) => botsChangedFor(event, botId),
   // Their own Activity marks moved; the owner's and other teammates' are not theirs.

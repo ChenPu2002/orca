@@ -121,7 +121,8 @@ const cases = {
   },
   /** The installer is per-user only, so the second install is a copy with the per-machine registration. */
   async two() {
-    const other = 'C:\\Program Files\\Orca'
+    const other = 'C:\\Program Files\\Orca',
+      survived = {}
     for (const arm of ['node', 'bun']) {
       wipe()
       put(FIX)
@@ -138,11 +139,21 @@ const cases = {
         const a = await fill(mine, arm),
           b = await fill(theirs, arm)
         await mine.quit()
+        const role = (n) => (/^orca-(runtime|terminal-daemon)/i.test(n) ? 'daemon' : n)
+        const named = [
+          ...a.family.map(([n, pid], i) => [`uninstalled: ${i ? role(n) : 'daemon'}`, pid]),
+          ...L.tree(procs(), theirs.main).map((p, i) => [`other: ${i ? 'app child' : 'app'} ${p.name}`, p.pid]),
+          ...b.family.map(([n, pid], i) => [`other: ${i ? role(n) : 'daemon'}`, pid])
+        ]
         const appAlive = alive(theirs.main)
+        need(named.every(([, pid]) => alive(pid)), 'something ended before the uninstall')
         const r = uninstall()
         await sleep(3000)
         const out = { ...r, mineLeft: left(a.family).length, otherAppAlive: [appAlive, alive(theirs.main)], otherLeft: `${left(b.family).length} of ${b.family.length}`, exesKept: exes().length }
         say('TWO', arm, j(out))
+        const survivors = named.filter(([, pid]) => alive(pid)).map(([n]) => n).toSorted()
+        survived[arm] = survivors
+        say('SURVIVORS', arm, j(survivors, 4000), 'ENDED', j(named.filter(([, pid]) => !alive(pid)).map(([n]) => n).toSorted(), 4000))
         need(r.exit === 0 && out.mineLeft === 0 && out.exesKept > 0, j(out))
         if (alive(theirs.main)) {
           await theirs.quit()
@@ -159,6 +170,10 @@ const cases = {
       L.ps(`Remove-Item 'HKLM:\\Software\\${key}' -Recurse -Force`)
       fs.rmSync(other, { recursive: true, force: true, maxRetries: 8, retryDelay: 500 })
     }
+    await check('two installs: the same processes survive on Node and Bun', () => {
+      need(survived.node && survived.bun && j(survived.node) === j(survived.bun), j(survived, 5000))
+      return survived.node.length
+    })
   },
   async bystanders() {
     wipe()

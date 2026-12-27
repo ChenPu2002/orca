@@ -1,0 +1,6 @@
+Written before any run. A PC whose bundled runtime file is missing.
+1 Fixed build: no process ever runs from the profile's runtime folder, nothing is downloaded in 100 s,
+  a copy an older app left for this version is deleted, and a copy put back is not run by the app or `orca`.
+2 Everything tried works on Node: terminal, reopen with the same shell, `orca` command, chat scan.
+3 With the file present nothing changes: helpers run on the bundled file.
+4 Slower than today's downloaded copy is reported as numbers, not judged: Node is what the rollout replaced.

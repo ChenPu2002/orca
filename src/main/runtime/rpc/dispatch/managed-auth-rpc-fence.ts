@@ -1,11 +1,14 @@
 import type { OrcaManagedAuthGateState } from '../../../../shared/orca-profiles/orca-managed-policy'
-import { teamLockMessage } from '#shared/orca-profiles/orca-team-lock'
 import {
   getActiveManagedAuthGate,
   getActiveTeamLock
 } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
 import type { RpcEnvelopeMeta, RpcRequest, RpcResponse } from '../core'
 import { errorResponse } from '../responses/rpc-response'
+
+// Callers may be guests on a shared agent, so this names neither the team nor its billing contact.
+const TEAM_LOCKED_MESSAGE =
+  'The Orca trial for this computer’s team has ended. Open Orca there to see who to contact.'
 
 const MANAGED_GATE_ALLOWED_PREFIXES = ['orcaAccount.']
 // `status.get` is called first by `orca auth login` before `orcaAccount.signIn.start`.
@@ -45,6 +48,7 @@ export function managedAuthRpcFence(
   if (gate?.blocked) {
     return errorResponse(request.id, meta, 'forbidden', managedAuthGateErrorMessage(gate))
   }
-  const lock = getActiveTeamLock()
-  return lock ? errorResponse(request.id, meta, 'forbidden', teamLockMessage(lock)) : null
+  return getActiveTeamLock()
+    ? errorResponse(request.id, meta, 'forbidden', TEAM_LOCKED_MESSAGE)
+    : null
 }

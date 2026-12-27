@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ExternalLink, Loader2, Mail } from 'lucide-react'
+import { toast } from 'sonner'
 import { CopyTextButton } from '@/components/clipboard/CopyTextButton'
 import { openCloudConsole } from '@/lib/open-cloud-console'
 import { SUPPORT_MAILTO } from '@/lib/support-email'
@@ -77,7 +78,9 @@ export function TrialEndedGate({
     lastCheck.current = Date.now()
     run('check', async () => {
       const result = await appStoreActions.refreshCurrentOrcaProfileAuth()
-      setStillEnded(getOrcaTeamLock(result?.auth) !== undefined)
+      setStillEnded(
+        result?.status === 'refreshed' && getOrcaTeamLock(result.auth)?.payable === true
+      )
     })
   }
   const { contact } = lock
@@ -145,11 +148,21 @@ export function TrialEndedGate({
                   </a>
                 </Button>
               ) : contact ? (
-                <Button asChild>
-                  <a href={`mailto:${contact.email}`}>
-                    <Mail />
-                    {t('orcaProfiles.trialEnded.sendEmail', 'Send an email')}
-                  </a>
+                <Button
+                  type="button"
+                  onClick={() =>
+                    void window.api.shell.openMailto?.(`mailto:${contact.email}`).catch(() => {
+                      toast.error(
+                        t(
+                          'orcaProfiles.trialEnded.emailFailed',
+                          'Couldn’t open your email app. Copy the address instead.'
+                        )
+                      )
+                    })
+                  }
+                >
+                  <Mail />
+                  {t('orcaProfiles.trialEnded.sendEmail', 'Send an email')}
                 </Button>
               ) : null}
               <Button

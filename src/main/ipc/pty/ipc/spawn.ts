@@ -29,18 +29,22 @@ function hasSavedOwner(deps: PtySpawnIpcDeps, args: PtySpawnIpcArgs): boolean {
   )
 }
 
+function assertTerminalAccess(): void {
+  const teamLock = getActiveTeamLock()
+  if (teamLock) {
+    throw new Error(teamLockMessage(teamLock))
+  }
+  if (isActiveAccessBlocked()) {
+    throw new Error('Sign in is required by your organization before starting terminals.')
+  }
+}
+
 export function installPtySpawnIpcHandler(deps: PtySpawnIpcDeps): void {
   const ipcMain = getPtyIpc()
   const { getLocalPtyStartupPromise } = deps
 
   ipcMain.handle('pty:spawn', async (event, args: PtySpawnIpcArgs) => {
-    const teamLock = getActiveTeamLock()
-    if (teamLock) {
-      throw new Error(teamLockMessage(teamLock))
-    }
-    if (isActiveAccessBlocked()) {
-      throw new Error('Sign in is required by your organization before starting terminals.')
-    }
+    assertTerminalAccess()
     const execute = async (): Promise<Awaited<ReturnType<typeof runPtyIpcSpawn>>> => {
       const mayAttach = (id: string) => mayAttachPty(deps, event, id, args)
       const sessionId = normalizePtySpawnSessionId(args.sessionId)
@@ -66,6 +70,7 @@ export function installPtySpawnIpcHandler(deps: PtySpawnIpcDeps): void {
           return await runPtyIpcSpawn(deps, args, startupPromise, mayAttach)
         }
         await startupPromise
+        assertTerminalAccess()
       }
       if (attachOnlyViewOf(args)) {
         if (sessionId && !mayAttach(sessionId)) {

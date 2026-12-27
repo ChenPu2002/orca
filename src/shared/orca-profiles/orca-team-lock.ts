@@ -39,10 +39,12 @@ export function getOrcaTeamLock(
     : undefined
 }
 
-/** English, for callers with no gate to show: the CLI, phones and paired clients. */
+/** English, for a terminal refused before the gate is on screen. */
 export function teamLockMessage(lock: OrcaTeamLock): string {
   const next = lock.canManageBilling
-    ? 'Open Plan & billing in the Orca console to restore it.'
+    ? lock.payable
+      ? 'Open Plan & billing in the Orca console to restore it.'
+      : 'Contact Orca (help@stably.ai) to restore it.'
     : `Contact ${lock.contact ? (lock.contact.name ? `${lock.contact.name} (${lock.contact.email})` : lock.contact.email) : 'a team owner'} to restore it.`
   return `${lock.orgName}'s Orca trial has ended. ${next}`
 }

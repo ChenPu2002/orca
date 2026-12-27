@@ -36583,7 +36583,8 @@
       "switchTeam": "Switch to {{team}}",
       "signedInAs": "Signed in as {{email}}",
       "copyEmail": "Copy email",
-      "askNamed": "To keep using Orca with your team, contact {{name}}, who looks after billing."
+      "askNamed": "To keep using Orca with your team, contact {{name}}, who looks after billing.",
+      "emailFailed": "Couldn’t open your email app. Copy the address instead."
     }
   },
   "auth": {

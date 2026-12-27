@@ -87,7 +87,7 @@ describe('managedAuthRpcFence', () => {
       ok: false,
       error: {
         code: 'forbidden',
-        message: "Acme's Orca trial has ended. Contact Bo Buyer (bo@acme.com) to restore it."
+        message: expect.not.stringMatching(/Acme|Bo Buyer|bo@acme/)
       }
     })
     expect(call('orcaAccount.signOut')).toBeNull()

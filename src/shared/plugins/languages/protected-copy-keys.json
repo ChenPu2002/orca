@@ -2137,6 +2137,7 @@
     "orcaProfiles.trialEnded.checkAgain",
     "orcaProfiles.trialEnded.contactOrca",
     "orcaProfiles.trialEnded.copyEmail",
+    "orcaProfiles.trialEnded.emailFailed",
     "orcaProfiles.trialEnded.openBilling",
     "orcaProfiles.trialEnded.pay",
     "orcaProfiles.trialEnded.sendEmail",

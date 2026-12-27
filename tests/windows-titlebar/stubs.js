@@ -23,6 +23,7 @@ export {
   empty as isWebClientLocation,
   empty as supportsUnreadIconBadge,
   empty as isManagedAuthBlocked,
+  empty as TrialEndedGate,
   empty as useAppSessionPersistence,
   empty as useAppShellServices,
   empty as useAppStartupHydration,
@@ -46,6 +47,7 @@ export {
   passthrough as LazyBackgroundService
 }
 export function startNativeChatDraftLoad() {}
+export function getOrcaTeamLock() {}
 export function installActiveWorktreeRemovalSuccessor() {}
 export function recordRendererCrashBreadcrumb() {}
 export const useFloatingWorkspacePanel = () => ({})

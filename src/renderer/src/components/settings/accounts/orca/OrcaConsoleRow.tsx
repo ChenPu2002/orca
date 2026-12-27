@@ -1,42 +1,9 @@
 // Settings › Orca account › "Team & admin": opens the web console signed in with a single-use ticket.
 import { useState } from 'react'
 import { ExternalLink, Users } from 'lucide-react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { useTranslate, type Translate } from '@/i18n/use-translate'
-import type { OrcaCloudConsoleSection } from '../../../../../../shared/orca-cloud-console'
-import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
-
-export async function openCloudConsole(
-  t: Translate,
-  section: OrcaCloudConsoleSection,
-  fallbackOrigin?: string
-): Promise<void> {
-  const openFallbackOrToast = (): void => {
-    if (fallbackOrigin && openAppHttpLink(fallbackOrigin, { destination: 'system' }) !== 'none') {
-      return
-    }
-    toast.error(t('settings.cloudConsole.openFailed', 'Couldn’t open the browser. Try again.'))
-  }
-  try {
-    const result = await window.api.orcaProfiles.openCloudConsole({ section })
-    if (result.status !== 'opened') {
-      openFallbackOrToast()
-    } else if (result.ticketError) {
-      toast.warning(
-        t('settings.cloudConsole.signInFailed', 'Couldn’t sign you in to the console'),
-        {
-          description: t(
-            'settings.cloudConsole.signInFailedDetail',
-            'Your browser opened it anyway. Sign in there to continue.'
-          )
-        }
-      )
-    }
-  } catch {
-    openFallbackOrToast()
-  }
-}
+import { useTranslate } from '@/i18n/use-translate'
+import { openCloudConsole } from '@/lib/open-cloud-console'
 
 export function OrcaConsoleRow(): React.JSX.Element {
   const t = useTranslate()

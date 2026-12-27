@@ -53,7 +53,7 @@ import { PluginShotReplayMount } from './components/plugins/view/PluginShotRepla
 import { AddToChatPointMenuHost } from './components/native-chat/selection-quotes/AddToChatPointMenuHost'
 import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activation/active-worktree-removal-successor'
 import { isManagedAuthBlocked } from '../../shared/orca-profiles/orca-managed-auth-gate'
-import { getOrcaTeamLock } from '../../shared/orca-profiles/orca-team-lock'
+import { getOrcaTeamLock } from '#shared/orca-profiles/orca-team-lock'
 import { ManagedSignInGateHost } from './components/orca-profiles/ManagedSignInGateHost'
 import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { useAppStoreKey } from '@/store/use-app-store-keys'

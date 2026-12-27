@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { ExternalLink, Loader2, Mail } from 'lucide-react'
-import { ShareLinkCopyButton } from '@/components/bots/sharing/ShareLinkCopyButton'
-import { openCloudConsole } from '@/components/settings/accounts/orca/OrcaConsoleRow'
-import { ACCOUNT_DELETION_SUPPORT_MAILTO } from '@/components/settings/advanced/account-deletion/DeleteAccountErrorNotices'
+import { CopyTextButton } from '@/components/clipboard/CopyTextButton'
+import { openCloudConsole } from '@/lib/open-cloud-console'
+import { SUPPORT_MAILTO } from '@/lib/support-email'
 import { Button } from '@/components/ui/button'
 import { SecuritySurface } from '@/components/ui/security-surface'
 import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { getOrcaTeamLock, type OrcaTeamLock } from '../../../../shared/orca-profiles/orca-team-lock'
+import { getOrcaTeamLock, type OrcaTeamLock } from '#shared/orca-profiles/orca-team-lock'
 
 const FOCUS_CHECK_INTERVAL_MS = 10_000
 
@@ -123,9 +123,10 @@ export function TrialEndedGate({
                     <p className="truncate text-xs text-muted-foreground">{contact.email}</p>
                   ) : null}
                 </div>
-                <ShareLinkCopyButton
-                  url={contact.email}
-                  copyLabel={t('orcaProfiles.trialEnded.copyEmail', 'Copy email')}
+                <CopyTextButton
+                  text={contact.email}
+                  label={t('orcaProfiles.trialEnded.copyEmail', 'Copy email')}
+                  size="icon-sm"
                 />
               </div>
             ) : null}
@@ -138,7 +139,7 @@ export function TrialEndedGate({
                 </Button>
               ) : lock.canManageBilling ? (
                 <Button asChild>
-                  <a href={ACCOUNT_DELETION_SUPPORT_MAILTO}>
+                  <a href={SUPPORT_MAILTO}>
                     <Mail />
                     {t('orcaProfiles.trialEnded.contactOrca', 'Contact Orca')}
                   </a>

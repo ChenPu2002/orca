@@ -3,7 +3,7 @@ import { ExternalLink, Loader2, Mail, Users } from 'lucide-react'
 import type { AccountDeletionTeamBlocker } from '../../../../../../shared/orca-profiles/account-deletion'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { ACCOUNT_DELETION_SUPPORT_MAILTO } from './DeleteAccountErrorNotices'
+import { SUPPORT_MAILTO } from '@/lib/support-email'
 
 export function AccountDeletionCheckingBox(): React.JSX.Element {
   const t = useTranslate()
@@ -37,7 +37,7 @@ export function AccountDeletionBlockersBox({
             )}
           </p>
           <Button asChild variant="outline" size="xs" className="shrink-0">
-            <a href={ACCOUNT_DELETION_SUPPORT_MAILTO}>
+            <a href={SUPPORT_MAILTO}>
               {t('settings.deleteAccount.blocker.emailSupport', 'Email help@stably.ai')}
             </a>
           </Button>

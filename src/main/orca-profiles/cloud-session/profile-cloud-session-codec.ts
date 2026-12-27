@@ -1,5 +1,5 @@
 import { agentCliPolicyModeSchema } from '../../../shared/orca-profiles/orca-cloud-team-policy-schema'
-import { orcaTeamLockSchema } from '../../../shared/orca-profiles/orca-team-lock'
+import { orcaTeamLockSchema } from '#shared/orca-profiles/orca-team-lock'
 import { getSecretStore, type SecretStore } from '../../../shared/secure-storage/secret-store'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'

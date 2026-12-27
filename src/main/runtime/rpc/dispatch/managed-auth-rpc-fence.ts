@@ -1,5 +1,5 @@
 import type { OrcaManagedAuthGateState } from '../../../../shared/orca-profiles/orca-managed-policy'
-import { teamLockMessage } from '../../../../shared/orca-profiles/orca-team-lock'
+import { teamLockMessage } from '#shared/orca-profiles/orca-team-lock'
 import {
   getActiveManagedAuthGate,
   getActiveTeamLock

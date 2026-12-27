@@ -8,20 +8,15 @@ import { useTranslate } from '@/i18n/use-translate'
 
 export function ShareLinkCopyButton({
   url,
-  copied = false,
-  copyLabel
+  copied = false
 }: {
   url: string
   copied?: boolean
-  /** Names the action when `url` is not a link. */
-  copyLabel?: string
 }): React.JSX.Element {
   const t = useTranslate()
   const { copyText, status } = useClipboardTextCopyFeedback(url, { writeText: copyLinkText })
   const showCheck = status === 'copied' || (copied && status === 'idle')
-  const label = showCheck
-    ? t('bots.share.copied', 'Copied')
-    : (copyLabel ?? t('bots.share.copyLink', 'Copy link'))
+  const label = showCheck ? t('bots.share.copied', 'Copied') : t('bots.share.copyLink', 'Copy link')
   return (
     <Tooltip>
       <TooltipTrigger asChild>

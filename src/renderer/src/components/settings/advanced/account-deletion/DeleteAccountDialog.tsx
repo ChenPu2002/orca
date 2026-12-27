@@ -8,7 +8,7 @@ import {
   type AccountDeletionPreview
 } from '../../../../../../shared/orca-profiles/account-deletion'
 import type { OrcaProfileAuthStatus } from '../../../../../../shared/orca-profiles/orca-profiles'
-import { openCloudConsole } from '@/components/settings/accounts/orca/OrcaConsoleRow'
+import { openCloudConsole } from '@/lib/open-cloud-console'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,

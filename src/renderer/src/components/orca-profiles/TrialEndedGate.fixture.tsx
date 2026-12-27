@@ -1,6 +1,6 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import type { OrcaProfileAuthStatus } from '../../../../shared/orca-profiles/orca-profiles'
-import type { OrcaTeamLock } from '../../../../shared/orca-profiles/orca-team-lock'
+import type { OrcaProfileAuthStatus } from '#shared/orca-profiles/orca-profiles'
+import type { OrcaTeamLock } from '#shared/orca-profiles/orca-team-lock'
 import { TrialEndedGate } from './TrialEndedGate'
 
 const MEMBER_LOCK: OrcaTeamLock = {

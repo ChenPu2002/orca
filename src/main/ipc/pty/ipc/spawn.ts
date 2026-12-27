@@ -15,7 +15,7 @@ import {
   getActiveTeamLock,
   isActiveAccessBlocked
 } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
-import { teamLockMessage } from '../../../../shared/orca-profiles/orca-team-lock'
+import { teamLockMessage } from '#shared/orca-profiles/orca-team-lock'
 import { isDeferredDaemonInitPending } from '../../../daemon/providers/lifecycle/daemon-provider-state'
 import { isHostStoppingOrShuttingDown } from '../../../host/host-shutdown-state'
 import { LocalPtyHostShuttingDownError } from '../provider/local-startup-promises'

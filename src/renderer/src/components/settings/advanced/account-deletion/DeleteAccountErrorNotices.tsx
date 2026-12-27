@@ -3,9 +3,7 @@ import { AlertCircle } from 'lucide-react'
 import { Trans } from 'react-i18next'
 import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
-
-export const ACCOUNT_DELETION_SUPPORT_EMAIL = 'help@stably.ai'
-export const ACCOUNT_DELETION_SUPPORT_MAILTO = `mailto:${ACCOUNT_DELETION_SUPPORT_EMAIL}`
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/support-email'
 
 export type AccountDeletionPreviewErrorReason = 'rate-limited' | 'reconnect-required' | 'failed'
 export type AccountDeletionSubmitFailure =
@@ -18,10 +16,10 @@ export type AccountDeletionSubmitFailure =
 export function SupportEmailLink(): React.JSX.Element {
   return (
     <a
-      href={ACCOUNT_DELETION_SUPPORT_MAILTO}
+      href={SUPPORT_MAILTO}
       className="text-foreground underline underline-offset-2 transition-opacity hover:opacity-80"
     >
-      {ACCOUNT_DELETION_SUPPORT_EMAIL}
+      {SUPPORT_EMAIL}
     </a>
   )
 }

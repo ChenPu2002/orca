@@ -1,4 +1,5 @@
 import type { OrcaCloudTeamPolicy } from './orca-cloud-team-policy'
+import type { OrcaTeamLock } from './orca-team-lock'
 
 export type OrcaCloudCapabilityFlags = Record<string, boolean>
 
@@ -8,6 +9,7 @@ export type OrcaCloudCapabilities = {
   refreshedAtSource?: 'server' | 'fallback'
   receivedAt?: number
   teamPolicy?: OrcaCloudTeamPolicy
+  teamLock?: OrcaTeamLock
   /** The web console's https origin, as auth advertises it (its ticket URLs land there). */
   consoleOrigin?: string
 }

@@ -12,7 +12,7 @@ import {
   getActiveAgentCliPolicy,
   getActivePolicyRefreshState,
   getActiveTeamCapabilities,
-  isActiveManagedAuthBlocked
+  isActiveAccessBlocked
 } from '../orca-profiles/cloud-auth/active-team-capabilities'
 import { profileStateWriterFailureOutcome } from '../persistence/profile-state/writer/profile-state-writer-errors'
 import type { Store } from '../persistence/loading-store/store'
@@ -40,7 +40,7 @@ export function allowed(fence: Fence): boolean {
     fence === captureAgentCliPolicy() &&
     supportsAgentCliAutoUpdate() &&
     getActivePolicyRefreshState() !== 'member' &&
-    !isActiveManagedAuthBlocked() &&
+    !isActiveAccessBlocked() &&
     (policy === 'auto' ||
       (policy === 'member' && !managesUpdates(getActiveTeamCapabilities()?.teamPolicy)))
   )

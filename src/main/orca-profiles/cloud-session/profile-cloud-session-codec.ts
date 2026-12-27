@@ -1,4 +1,5 @@
 import { agentCliPolicyModeSchema } from '../../../shared/orca-profiles/orca-cloud-team-policy-schema'
+import { orcaTeamLockSchema } from '../../../shared/orca-profiles/orca-team-lock'
 import { getSecretStore, type SecretStore } from '../../../shared/secure-storage/secret-store'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
@@ -71,6 +72,12 @@ function isOrcaCloudSession(value: unknown): value is OrcaCloudSession {
     caps.teamPolicy.agentCliUpdateMode = agentCliPolicyModeSchema.parse(
       caps.teamPolicy.agentCliUpdateMode
     )
+  }
+  const teamLock = orcaTeamLockSchema.safeParse(caps.teamLock)
+  if (teamLock.success) {
+    caps.teamLock = teamLock.data
+  } else {
+    delete caps.teamLock
   }
   return (
     typeof value.accessToken === 'string' &&

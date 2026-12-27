@@ -4,7 +4,7 @@ import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
 import { createPtyWriteInput } from '../delivery/write-input'
 import { installPtyTerminalAttentionIpcHandler } from './terminal-attention'
 import { observeTerminalUserInput } from '../../../telemetry/protected-milestones'
-import { isActiveManagedAuthBlocked } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import { isActiveAccessBlocked } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
 
 export function installPtyWriteIpcHandlers(deps: {
   ptyWindowHolders: PtyWindowHolderRegistry
@@ -53,7 +53,7 @@ export function installPtyWriteIpcHandlers(deps: {
 
   ipcMain.on('pty:write', (event, args: unknown) => {
     if (
-      isActiveManagedAuthBlocked() ||
+      isActiveAccessBlocked() ||
       !isPtyWritePayload(args) ||
       !isHoldingWindowForPty(event, args.id)
     ) {
@@ -68,7 +68,7 @@ export function installPtyWriteIpcHandlers(deps: {
   })
   ipcMain.handle('pty:writeAccepted', (event, args: unknown): boolean | Promise<boolean> => {
     if (
-      isActiveManagedAuthBlocked() ||
+      isActiveAccessBlocked() ||
       !isPtyWritePayload(args) ||
       !isHoldingWindowForPty(event, args.id)
     ) {
@@ -89,7 +89,7 @@ export function installPtyWriteIpcHandlers(deps: {
       args: unknown
     ): Promise<{ allowed: true; text: string; enter: boolean } | { allowed: false }> => {
       if (
-        isActiveManagedAuthBlocked() ||
+        isActiveAccessBlocked() ||
         !isPtyWritePayload(args) ||
         !isHoldingWindowForPty(event, args.id)
       ) {

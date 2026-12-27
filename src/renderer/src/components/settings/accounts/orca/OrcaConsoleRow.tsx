@@ -4,9 +4,14 @@ import { ExternalLink, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import type { OrcaCloudConsoleSection } from '../../../../../../shared/orca-cloud-console'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
-export async function openCloudConsoleHome(t: Translate, fallbackOrigin?: string): Promise<void> {
+export async function openCloudConsole(
+  t: Translate,
+  section: OrcaCloudConsoleSection,
+  fallbackOrigin?: string
+): Promise<void> {
   const openFallbackOrToast = (): void => {
     if (fallbackOrigin && openAppHttpLink(fallbackOrigin, { destination: 'system' }) !== 'none') {
       return
@@ -14,7 +19,7 @@ export async function openCloudConsoleHome(t: Translate, fallbackOrigin?: string
     toast.error(t('settings.cloudConsole.openFailed', 'Couldn’t open the browser. Try again.'))
   }
   try {
-    const result = await window.api.orcaProfiles.openCloudConsole({ section: 'home' })
+    const result = await window.api.orcaProfiles.openCloudConsole({ section })
     if (result.status !== 'opened') {
       openFallbackOrToast()
     } else if (result.ticketError) {
@@ -59,7 +64,7 @@ export function OrcaConsoleRow(): React.JSX.Element {
             ? undefined
             : () => {
                 setBusy(true)
-                void openCloudConsoleHome(t).finally(() => setBusy(false))
+                void openCloudConsole(t, 'home').finally(() => setBusy(false))
               }
         }
       >

@@ -3,6 +3,7 @@ import { isBackgroundRefreshSuspended } from '../../power/system-power-lifecycle
 import {
   checkTeamPolicyExpiry,
   getActivePolicyRefreshState,
+  getActiveTeamLock,
   onTeamCapabilitiesInvalidated
 } from './active-team-capabilities'
 
@@ -25,7 +26,7 @@ export function scheduleTeamPolicyRefresh(
         ? undefined
         : !hasRefreshed
           ? FIRST_REFRESH_MS
-          : state === 'governed'
+          : state === 'governed' || getActiveTeamLock()
             ? TEAM_REFRESH_INTERVAL_MS
             : DISCOVERY_INTERVAL_MS
     if (timer && scheduledDelay !== delay) {

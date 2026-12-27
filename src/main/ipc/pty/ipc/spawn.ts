@@ -11,7 +11,11 @@ import {
 import { attachOnlyViewOf, attachViewAfterHiddenStart } from '../pane/attach-only-view'
 import { normalizePtySpawnSessionId } from '../spawn/spawn-operation'
 import { attachPaneView, mayAttachPty } from './attach-pane'
-import { isActiveManagedAuthBlocked } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import {
+  getActiveTeamLock,
+  isActiveAccessBlocked
+} from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import { teamLockMessage } from '../../../../shared/orca-profiles/orca-team-lock'
 import { isDeferredDaemonInitPending } from '../../../daemon/providers/lifecycle/daemon-provider-state'
 import { isHostStoppingOrShuttingDown } from '../../../host/host-shutdown-state'
 import { LocalPtyHostShuttingDownError } from '../provider/local-startup-promises'
@@ -30,7 +34,11 @@ export function installPtySpawnIpcHandler(deps: PtySpawnIpcDeps): void {
   const { getLocalPtyStartupPromise } = deps
 
   ipcMain.handle('pty:spawn', async (event, args: PtySpawnIpcArgs) => {
-    if (isActiveManagedAuthBlocked()) {
+    const teamLock = getActiveTeamLock()
+    if (teamLock) {
+      throw new Error(teamLockMessage(teamLock))
+    }
+    if (isActiveAccessBlocked()) {
       throw new Error('Sign in is required by your organization before starting terminals.')
     }
     const execute = async (): Promise<Awaited<ReturnType<typeof runPtyIpcSpawn>>> => {

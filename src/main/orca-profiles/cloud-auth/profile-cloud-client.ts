@@ -10,6 +10,7 @@ import type {
 } from '../../../shared/orca-profiles/orca-profiles'
 import { ORCA_CLOUD_TEAM_SETTINGS } from '../../../shared/orca-profiles/orca-cloud-team-policy'
 import { orcaCloudTeamPolicySchema } from '../../../shared/orca-profiles/orca-cloud-team-policy-schema'
+import { orcaTeamLockSchema } from '../../../shared/orca-profiles/orca-team-lock'
 import type { OrcaCloudAuthConfig } from './profile-cloud-auth-config'
 import type { OrcaCloudAuthorizationCode } from './profile-cloud-pkce'
 import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
@@ -85,6 +86,7 @@ function normalizeCapabilities(
     flags[ORCA_CLOUD_TEAM_SETTINGS] === true
       ? orcaCloudTeamPolicySchema.safeParse(record.teamPolicy)
       : undefined
+  const teamLock = orcaTeamLockSchema.safeParse(record.teamLock)
   const receivedAt = Date.now()
   const timestamp = record.refreshedAt
   const trusted = typeof timestamp === 'number' && Number.isFinite(timestamp) && timestamp > 0
@@ -98,7 +100,8 @@ function normalizeCapabilities(
     refreshedAtSource:
       trusted && validFlags && teamPolicy?.success !== false ? 'server' : 'fallback',
     ...(consoleOrigin ? { consoleOrigin } : {}),
-    ...(teamPolicy?.success ? { teamPolicy: teamPolicy.data } : {})
+    ...(teamPolicy?.success ? { teamPolicy: teamPolicy.data } : {}),
+    ...(teamLock.success ? { teamLock: teamLock.data } : {})
   }
 }
 

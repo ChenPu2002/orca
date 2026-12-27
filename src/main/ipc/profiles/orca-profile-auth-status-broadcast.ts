@@ -9,6 +9,7 @@ import {
   getActiveManagedAuthGate,
   getActiveManagedOfflineGraceExpiryAt,
   getActiveTeamCapabilities,
+  getActiveTeamLock,
   onTeamCapabilitiesInvalidated
 } from '../../orca-profiles/cloud-auth/active-team-capabilities'
 
@@ -42,7 +43,8 @@ export function broadcastTeamPolicyChanges(): void {
       team?.receivedAt,
       team?.refreshedAtSource,
       gate?.blocked,
-      gate?.reason
+      gate?.reason,
+      getActiveTeamLock()
     ])
   }
   let previous = snapshot()

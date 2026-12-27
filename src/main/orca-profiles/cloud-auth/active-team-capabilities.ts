@@ -9,6 +9,7 @@ import {
 } from '../../../shared/orca-profiles/orca-cloud-team-policy'
 import type { OrcaManagedAuthGateState } from '../../../shared/orca-profiles/orca-managed-policy'
 import { evaluateManagedAuthGate } from '../../../shared/orca-profiles/orca-managed-auth-gate'
+import { teamLockFor, type OrcaTeamLock } from '../../../shared/orca-profiles/orca-team-lock'
 import type { OrcaProfileSummary } from '../../../shared/orca-profiles/orca-profiles'
 import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
 import { sessionBelongsToProfile } from '../cloud-session/profile-cloud-session-identity'
@@ -116,7 +117,7 @@ function authorization() {
     getActivePolicyRefreshState(),
     getActiveAgentCliPolicy(),
     managesUpdates(getActiveTeamCapabilities()?.teamPolicy),
-    isActiveManagedAuthBlocked()
+    isActiveAccessBlocked()
   ].join(':')
 }
 
@@ -236,8 +237,14 @@ export function getActiveManagedAuthGate(now = Date.now()): OrcaManagedAuthGateS
   )
 }
 
-export function isActiveManagedAuthBlocked(now = Date.now()): boolean {
-  return getActiveManagedAuthGate(now)?.blocked === true
+/** The active team's trial ended unpaid: its members are out until it is paid or they sign out. */
+export function getActiveTeamLock(): OrcaTeamLock | undefined {
+  return teamLockFor(getActiveCloudSession()?.capabilities, active?.profile.cloud?.activeOrgId)
+}
+
+/** Orca is behind a full-window gate: a managed device's sign-in rules, or the team's ended trial. */
+export function isActiveAccessBlocked(now = Date.now()): boolean {
+  return getActiveManagedAuthGate(now)?.blocked === true || getActiveTeamLock() !== undefined
 }
 
 /** Epoch ms when the active managed session's offline grace window expires, if currently unblocked. */
@@ -254,7 +261,7 @@ export function getActiveManagedOfflineGraceExpiryAt(now = Date.now()): number |
 }
 
 export function isTeamFeatureBlocked(flag: OrcaCloudTeamFeatureFlag): boolean {
-  if (isActiveManagedAuthBlocked()) {
+  if (isActiveAccessBlocked()) {
     return true
   }
   return getActiveTeamCapabilities()?.flags[flag] === false

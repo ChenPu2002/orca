@@ -51,4 +51,51 @@ describe('managedAuthRpcFence', () => {
       error: { code: 'forbidden' }
     })
   })
+
+  it('locks a team whose trial ended unpaid until it switches team, and still lets it sign out', () => {
+    const cloud = {
+      userId: 'usr_1',
+      cloudProfileId: 'prof_1',
+      email: 'alex@acme.com',
+      activeOrgId: 'org_acme',
+      linkedAt: 1
+    }
+    const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+    const session = {
+      identity: cloud,
+      accessToken: 'a',
+      refreshToken: 'r',
+      expiresAt: 20_000,
+      capabilities: {
+        flags: {},
+        refreshedAt: 1,
+        teamLock: {
+          reason: 'trial_ended' as const,
+          orgId: 'org_acme',
+          orgName: 'Acme',
+          contact: { email: 'bo@acme.com', name: 'Bo Buyer' },
+          canManageBilling: false,
+          payable: true
+        }
+      }
+    }
+    initializeActiveTeamProfile('/tmp/orca-test', profile)(session)
+    const call = (method: string) =>
+      managedAuthRpcFence({ id: '1', method, params: {}, authToken: 'test' }, META)
+
+    expect(call('workspace.list')).toMatchObject({
+      ok: false,
+      error: {
+        code: 'forbidden',
+        message: "Acme's Orca trial has ended. Contact Bo Buyer (bo@acme.com) to restore it."
+      }
+    })
+    expect(call('orcaAccount.signOut')).toBeNull()
+
+    initializeActiveTeamProfile('/tmp/orca-test', {
+      ...profile,
+      cloud: { ...cloud, activeOrgId: 'org_side' }
+    })(session)
+    expect(call('workspace.list')).toBeNull()
+  })
 })

@@ -36565,6 +36565,25 @@
         "invalidDisableTelemetry": "Invalid disableTelemetry value in managed policy.",
         "allowedOrgIdsWithoutSignIn": "allowedOrgIds cannot be set when requireSignIn is false."
       }
+    },
+    "trialEnded": {
+      "askContact": "To keep using Orca with your team, contact the person who looks after billing.",
+      "askOwner": "To keep using Orca with your team, contact a team owner.",
+      "pay": "Pay the invoice to turn Orca back on for your team.",
+      "canceled": "The plan was canceled. Contact Orca to start it again.",
+      "title": "{{team}}’s trial has ended",
+      "billingContact": "Billing contact",
+      "openBilling": "Open billing",
+      "contactOrca": "Contact Orca",
+      "sendEmail": "Send an email",
+      "checkAgain": "Check again",
+      "stillEnded": "Not paid yet. A payment can take a minute to show here.",
+      "signOutNote": "Your projects are still on this computer. Sign out to use Orca without your team.",
+      "signOut": "Sign out",
+      "switchTeam": "Switch to {{team}}",
+      "signedInAs": "Signed in as {{email}}",
+      "copyEmail": "Copy email",
+      "askNamed": "To keep using Orca with your team, contact {{name}}, who looks after billing."
     }
   },
   "auth": {

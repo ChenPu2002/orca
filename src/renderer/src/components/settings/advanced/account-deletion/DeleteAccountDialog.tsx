@@ -8,7 +8,7 @@ import {
   type AccountDeletionPreview
 } from '../../../../../../shared/orca-profiles/account-deletion'
 import type { OrcaProfileAuthStatus } from '../../../../../../shared/orca-profiles/orca-profiles'
-import { openCloudConsoleHome } from '@/components/settings/accounts/orca/OrcaConsoleRow'
+import { openCloudConsole } from '@/components/settings/accounts/orca/OrcaConsoleRow'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -162,7 +162,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
       return
     }
     setOpeningTeam(true)
-    void openCloudConsoleHome(t, consoleOrigin).finally(() => {
+    void openCloudConsole(t, 'home', consoleOrigin).finally(() => {
       if (mountedRef.current) {
         setOpeningTeam(false)
       }

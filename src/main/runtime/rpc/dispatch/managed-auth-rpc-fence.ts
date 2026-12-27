@@ -1,5 +1,9 @@
 import type { OrcaManagedAuthGateState } from '../../../../shared/orca-profiles/orca-managed-policy'
-import { getActiveManagedAuthGate } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
+import { teamLockMessage } from '../../../../shared/orca-profiles/orca-team-lock'
+import {
+  getActiveManagedAuthGate,
+  getActiveTeamLock
+} from '../../../orca-profiles/cloud-auth/active-team-capabilities'
 import type { RpcEnvelopeMeta, RpcRequest, RpcResponse } from '../core'
 import { errorResponse } from '../responses/rpc-response'
 
@@ -38,8 +42,9 @@ export function managedAuthRpcFence(
     return null
   }
   const gate = getActiveManagedAuthGate()
-  if (!gate?.blocked) {
-    return null
+  if (gate?.blocked) {
+    return errorResponse(request.id, meta, 'forbidden', managedAuthGateErrorMessage(gate))
   }
-  return errorResponse(request.id, meta, 'forbidden', managedAuthGateErrorMessage(gate))
+  const lock = getActiveTeamLock()
+  return lock ? errorResponse(request.id, meta, 'forbidden', teamLockMessage(lock)) : null
 }

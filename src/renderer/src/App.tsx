@@ -1,5 +1,5 @@
 import { PluginUpdateReviewHost } from './components/plugins/dialogs/PluginUpdateReviewHost'
-import { useCallback, useEffect, useLayoutEffect } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -53,6 +53,7 @@ import { PluginShotReplayMount } from './components/plugins/view/PluginShotRepla
 import { AddToChatPointMenuHost } from './components/native-chat/selection-quotes/AddToChatPointMenuHost'
 import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activation/active-worktree-removal-successor'
 import { isManagedAuthBlocked } from '../../shared/orca-profiles/orca-managed-auth-gate'
+import { getOrcaTeamLock } from '../../shared/orca-profiles/orca-team-lock'
 import { ManagedSignInGateHost } from './components/orca-profiles/ManagedSignInGateHost'
 import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -61,6 +62,11 @@ import { LazyBackgroundService } from './app-shell/LazyBackgroundService'
 import { recordRendererCrashBreadcrumb } from './diagnostics/crash-reporting/crash-breadcrumb-recorder'
 
 const AppShellDeferredServices = lazy(() => import('./app-shell/AppShellDeferredServices'))
+const TrialEndedGate = lazy(() =>
+  import('./components/orca-profiles/TrialEndedGate').then((module) => ({
+    default: module.TrialEndedGate
+  }))
+)
 // Headless toast driver: its skill-freshness reads need not ship in the boot graph.
 const SkillFreshnessNudge = lazy(() =>
   import('./components/skills/freshness/SkillFreshnessNudge').then((module) => ({
@@ -99,6 +105,10 @@ function App(): React.JSX.Element {
     (orcaProfileAuthStatus) =>
       isManagedAuthBlocked(orcaProfileAuthStatus) ||
       (window.api.orcaProfiles?.initialManagedDevice === true && orcaProfileAuthStatus === null)
+  )
+  const teamLocked = useAppStoreKey(
+    'orcaProfileAuthStatus',
+    (status) => getOrcaTeamLock(status) !== undefined
   )
   const nativeControls = useWindowControlsOverlay(layout.isFullScreen)
   // A native overlay was fixed at window creation; tiling's close-only chrome applies to frameless windows only.
@@ -187,6 +197,10 @@ function App(): React.JSX.Element {
       <TooltipProvider>
         {managedAuthBlocked ? (
           <ManagedSignInGateHost />
+        ) : teamLocked ? (
+          <Suspense fallback={null}>
+            <TrialEndedGate />
+          </Suspense>
         ) : (
           <>
             <ConfirmationDialogProvider>
@@ -224,7 +238,7 @@ function App(): React.JSX.Element {
           document.body
         )}
       </TooltipProvider>
-      {!managedAuthBlocked && (
+      {!managedAuthBlocked && !teamLocked && (
         <>
           <LazyBackgroundService boundaryId="app.background.skill-freshness-nudge">
             <SkillFreshnessNudge />

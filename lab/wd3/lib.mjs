@@ -70,7 +70,9 @@ export const procs = () =>
 export const tree = (all, root) => {
   const out = all.filter((p) => p.pid === root)
   for (let i = 0; i < out.length; i++) {
-    out.push(...all.filter((p) => p.ppid === out[i].pid && p.born >= out[i].born && !out.includes(p)))
+    out.push(
+      ...all.filter((p) => p.ppid === out[i].pid && p.born >= out[i].born && !out.includes(p))
+    )
   }
   return out
 }
@@ -107,7 +109,9 @@ export const install = (setup, args = ['/S']) => {
 }
 export const appVersion = () => {
   try {
-    return JSON.parse(fs.readFileSync(join(APP, 'resources/app.asar.unpacked/out/package.json'), 'utf8')).version
+    return JSON.parse(
+      fs.readFileSync(join(APP, 'resources/app.asar.unpacked/out/package.json'), 'utf8')
+    ).version
   } catch {
     return null
   }
@@ -127,7 +131,7 @@ export const setSwitch = (ud, arm, revision = 1_000_000) =>
     })
   )
 let made = 0
-export const newProfile = (arm) => {
+export const newProfile = (arm, settings = {}) => {
   const ud = join(LAB, 'p', `${++made}-${arm}-${randomUUID().slice(0, 4)}`)
   fs.mkdirSync(join(ud, 'home'), { recursive: true })
   setSwitch(ud, arm)
@@ -138,6 +142,7 @@ export const newProfile = (arm) => {
       settings: {
         defaultTuiAgent: 'blank',
         experimentalBunAotRuntime: true,
+        ...settings,
         telemetry: { optedIn: false, installId: randomUUID(), existedBeforeTelemetryRelease: false }
       },
       onboarding: { flowVersion: 4, closedAt: 1, outcome: 'completed', lastCompletedStep: 5 },
@@ -178,10 +183,16 @@ export class Orca {
     this.page = await this.app.firstWindow({ timeout: 120000 })
     this.windowMs = Date.now() - this.openedAt
     this.main = await this.app.evaluate(() => process.pid)
-    await until('runtime answers', async () => this.meta().pid === this.main && this.rpc('status.get'), 90000)
+    await until(
+      'runtime answers',
+      async () => this.meta().pid === this.main && this.rpc('status.get'),
+      90000
+    )
     await this.rpc('repo.add', { path: this.proj, kind: 'folder' }).catch(() => {})
-    this.wt = await until('workspace', async () =>
-      (await this.rpc('worktree.list', {})).worktrees.find((w) => j(w, 1e5).includes('proj'))?.id
+    this.wt = await until(
+      'workspace',
+      async () =>
+        (await this.rpc('worktree.list', {})).worktrees.find((w) => j(w, 1e5).includes('proj'))?.id
     )
     return this
   }
@@ -208,7 +219,9 @@ export class Orca {
     const done = new Promise((ok, no) => {
       const t = ms && setTimeout(() => (s.destroy(), no(new Error(`timeout ${method}`))), ms)
       const end = (e) => (clearTimeout(t), s.destroy(), e ? no(e) : ok())
-      s.on('connect', () => s.write(`${JSON.stringify({ id: randomUUID(), authToken: m.authToken, method, params })}\n`))
+      s.on('connect', () =>
+        s.write(`${JSON.stringify({ id: randomUUID(), authToken: m.authToken, method, params })}\n`)
+      )
       s.on('error', end)
       s.on('close', () => end(new Error(`closed ${method}`)))
       s.setEncoding('utf8')
@@ -238,7 +251,11 @@ export class Orca {
     return fs
       .readdirSync(d)
       .filter((f) => /^daemon-v\d+\.pid$/.test(f))
-      .map((f) => ({ file: f, at: fs.statSync(join(d, f)).mtimeMs, ...JSON.parse(fs.readFileSync(join(d, f), 'utf8')) }))
+      .map((f) => ({
+        file: f,
+        at: fs.statSync(join(d, f)).mtimeMs,
+        ...JSON.parse(fs.readFileSync(join(d, f), 'utf8'))
+      }))
   }
   /** What really runs the terminals, read from the live process and not from settings. */
   daemon(all = procs()) {
@@ -249,7 +266,11 @@ export class Orca {
     const { r, p } = live.at(-1)
     return {
       pid: p.pid,
-      kind: /orca-runtime-[a-f0-9]+\.exe$|orca-runtime\.exe$/i.test(p.exe) ? 'bun' : /(Orca|orca-terminal-daemon)\.exe$/i.test(p.exe) && /daemon-entry/.test(p.cmd) ? 'node' : `? ${p.exe}`,
+      kind: /orca-runtime-[a-f0-9]+\.exe$|orca-runtime\.exe$/i.test(p.exe)
+        ? 'bun'
+        : /(Orca|orca-terminal-daemon)\.exe$/i.test(p.exe) && /daemon-entry/.test(p.cmd)
+          ? 'node'
+          : `? ${p.exe}`,
       exe: p.exe,
       version: r.appVersion,
       protocol: r.file,
@@ -259,15 +280,27 @@ export class Orca {
   }
   hosts(all = procs()) {
     const key = this.ud.toLowerCase()
-    return all.filter((p) => /orca-terminal-host/i.test(p.name) && (p.cmd ?? '').toLowerCase().includes(key))
+    return all.filter(
+      (p) => /orca-terminal-host/i.test(p.name) && (p.cmd ?? '').toLowerCase().includes(key)
+    )
   }
   /** The daemon, its terminal host and every shell, also when the host was started detached. */
   family(all = procs()) {
-    return [...new Set([this.daemon(all).pid, ...this.hosts(all).map((p) => p.pid)].flatMap((pid) => tree(all, pid)))]
+    return [
+      ...new Set(
+        [this.daemon(all).pid, ...this.hosts(all).map((p) => p.pid)].flatMap((pid) =>
+          tree(all, pid)
+        )
+      )
+    ]
   }
   async create(shell, ms = 60000) {
     const t0 = Date.now()
-    const { terminal } = await this.rpc('terminal.create', { worktree: `id:${this.wt}`, ...(shell ? { shell } : {}) }, ms)
+    const { terminal } = await this.rpc(
+      'terminal.create',
+      { worktree: `id:${this.wt}`, ...(shell ? { shell } : {}) },
+      ms
+    )
     const t = new Term(this, terminal.handle, shell ?? 'powershell.exe')
     await until(`${shell} prompt`, async () => PROMPT[t.shell].test(await t.text()), ms, 50)
     t.promptMs = Date.now() - t0
@@ -283,7 +316,15 @@ export class Orca {
       async () => {
         const all = (await this.rpc('terminal.list', {})).terminals
         const n = Math.floor(Math.random() * 1e6)
-        await Promise.all(all.map((x) => this.rpc('terminal.send', { terminal: x.handle, text: MARK[old.shell](n), enter: true }).catch(() => {})))
+        await Promise.all(
+          all.map((x) =>
+            this.rpc('terminal.send', {
+              terminal: x.handle,
+              text: MARK[old.shell](n),
+              enter: true
+            }).catch(() => {})
+          )
+        )
         await sleep(900)
         for (const x of all) {
           const t = new Term(this, x.handle, old.shell)
@@ -305,7 +346,12 @@ export class Orca {
     }
   }
 }
-const PROMPT = { 'powershell.exe': /PS [A-Z]:.*>/, 'cmd.exe': /[A-Z]:\\[^>\n]*>/, 'git-bash': /\$\s*("|$)/m, 'wsl.exe': /[$#]\s*("|$)/m }
+const PROMPT = {
+  'powershell.exe': /PS [A-Z]:.*>/,
+  'cmd.exe': /[A-Z]:\\[^>\n]*>/,
+  'git-bash': /\$\s*("|$)/m,
+  'wsl.exe': /[$#]\s*("|$)/m
+}
 const KEEP = {
   'powershell.exe': (k) => `$env:KEEP='${k}'`,
   'cmd.exe': (k) => `set KEEP=${k}`,
@@ -324,7 +370,9 @@ export class Term {
     Object.assign(this, { orca, handle, shell })
   }
   async text() {
-    return (await this.orca.rpc('terminal.read', { terminal: this.handle })).terminal.tail.join('\n')
+    return (await this.orca.rpc('terminal.read', { terminal: this.handle })).terminal.tail.join(
+      '\n'
+    )
   }
   send(text, enter = true) {
     return this.orca.rpc('terminal.send', { terminal: this.handle, text, enter })
@@ -333,7 +381,12 @@ export class Term {
     const n = Math.floor(Math.random() * 1e6),
       t = Date.now()
     await this.send(MARK[this.shell](n))
-    await until(`answer from ${this.shell}`, async () => (await this.text()).includes(`M42${n}x${this.keep}`), ms, 60)
+    await until(
+      `answer from ${this.shell}`,
+      async () => (await this.text()).includes(`M42${n}x${this.keep}`),
+      ms,
+      60
+    )
     return Date.now() - t
   }
   close() {
@@ -343,13 +396,32 @@ export class Term {
 export const watcher = async (name) => {
   const out = join(LAB, `${name}-windows.jsonl`),
     stop = `${out}.stop`
-  const c = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', join(import.meta.dirname, 'watch.ps1'), '-Out', out, '-Stop', stop], {
-    windowsHide: true,
-    stdio: ['ignore', 'ignore', 'pipe']
-  })
+  const c = spawn(
+    'powershell.exe',
+    [
+      '-NoProfile',
+      '-ExecutionPolicy',
+      'Bypass',
+      '-File',
+      join(import.meta.dirname, 'watch.ps1'),
+      '-Out',
+      out,
+      '-Stop',
+      stop
+    ],
+    {
+      windowsHide: true,
+      stdio: ['ignore', 'ignore', 'pipe']
+    }
+  )
   let err = ''
   c.stderr.on('data', (d) => (err += d))
-  const read = () => fs.readFileSync(out, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+  const read = () =>
+    fs
+      .readFileSync(out, 'utf8')
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => JSON.parse(l))
   await until('window watcher', () => read()[0]?.ready, 60000).catch((e) => {
     throw new Error(`${e.message} ${err.slice(0, 800)}`)
   })
@@ -374,4 +446,10 @@ export const quantile = (a, q) => {
   const s = a.toSorted((x, y) => x - y)
   return s[Math.min(s.length - 1, Math.ceil(q * s.length) - 1)]
 }
-export const stat = (a) => ({ n: a.length, p50: quantile(a, 0.5), p95: quantile(a, 0.95), min: Math.min(...a), max: Math.max(...a) })
+export const stat = (a) => ({
+  n: a.length,
+  p50: quantile(a, 0.5),
+  p95: quantile(a, 0.95),
+  min: Math.min(...a),
+  max: Math.max(...a)
+})

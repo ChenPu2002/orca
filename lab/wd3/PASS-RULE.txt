@@ -1,0 +1,25 @@
+Subject: published v1.4.324 for Windows, terminal daemon on Bun (`windows-daemon-v3`) against Node, same installer.
+Written before the first run. A later change to a rule must be a new line here that says why.
+
+GO needs every line below to hold on x64. ARM64 is judged apart.
+
+1. Files     Installer sha256 equals the release's. Orca.exe, the bundled orca-runtime.exe, the copy the daemon runs
+             and orca-terminal-host.exe are Valid under Authenticode with the same publisher. The daemon's process
+             image is that copy, byte-equal to the installer's file. The Node arm's daemon is not on Bun.
+2. Function  In PowerShell, cmd and Git Bash: typing, Ctrl+C, resize, 10 MB output, close ends every child.
+             24 terminals at once all answer. No variable the daemon itself was given reaches a shell on Bun that does
+             not on Node.
+3. Lifetime  Same shell answers after: quit and reopen; update 1.4.323 -> 1.4.324; reinstall 1.4.324 over itself with
+             the Bun daemon alive; switch off with terminals open. The installer exits 0 each time and leaves no
+             update-blocked.txt.
+4. Failure   Missing, truncated, exiting and hanging runtime each end with a working terminal on Node, and the next
+             start goes straight to Node. After a hard kill of the daemon a new terminal works. What a hard kill loses
+             on Node may be lost on Bun too, nothing more.
+5. Windows   The watcher first catches three deliberate flashes. After that no visible window whose process is the
+             daemon or a descendant, on either arm.
+6. Speed     Bun's median and p95 for start and typing are not worse than Node's by more than 20% and 20 ms.
+   Memory    Daemon private bytes on Bun are not above Node's, idle and after work.
+7. Freeze    Frozen = after 10 MB of output the shell does not answer a new command within 30 s.
+             Bun fails only when it has at least 3 more freezes than Node and one-sided Fisher p < 0.05.
+
+A check that did not run is "not tested", never a pass. A step that fails on both arms is not a Bun regression.

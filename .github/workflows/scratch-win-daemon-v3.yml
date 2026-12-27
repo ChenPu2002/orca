@@ -1,0 +1,73 @@
+name: scratch win daemon v3
+on:
+  push:
+    branches: [nwparker/scratch-win-daemon-v3]
+permissions:
+  contents: read
+concurrency:
+  group: scratch-win-daemon-v3
+  cancel-in-progress: true
+env:
+  ORCA_BACKGROUND_LAUNCH: '1'
+  ORCA_TELEMETRY_DISABLED: '1'
+  DO_NOT_TRACK: '1'
+jobs:
+  run:
+    name: ${{ matrix.os }} ${{ matrix.cases }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+        cases: [files shells, many kill, update, toggle, broken, uninstall, start, typing memory, freeze]
+        include:
+          - { os: windows-2022, cases: start }
+          - { os: windows-2022, cases: typing memory }
+          - { os: windows-2022, cases: freeze }
+          - { os: windows-2022, cases: wsl }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Defender
+        shell: powershell
+        run: ./lab/wd3/defender.ps1 -Mode ${{ matrix.os == 'windows-2022' && 'off' || 'on' }}
+      - if: matrix.cases == 'wsl'
+        uses: ./.github/actions/setup-wsl-test-runtime
+      - name: Published installers
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUFFIX: ${{ runner.arch == 'ARM64' && '-arm64' || '' }}
+          WANT: ${{ runner.arch == 'ARM64' && '75c78e3239095787b897e80dd36fd4bf94f098c96cf47750e9d3079eeacd657a' || '1d3471e78a89ebb2cb3aa6a0990fdc835322b3edb01a1ecf2ee6d1340eece095' }}
+        run: |
+          set -euo pipefail
+          mkdir -p /c/wd3/new /c/wd3/old /c/wd3/tool
+          f="orca-windows-setup$SUFFIX.exe"
+          gh release download v1.4.324 -R stablyai/orca -p "$f" -D /c/wd3/new
+          echo "$WANT */c/wd3/new/$f" | sha256sum -c
+          echo "SETUP_NEW=C:\\wd3\\new\\$f" >> "$GITHUB_ENV"
+          if [ "${{ matrix.cases }}" = update ]; then
+            gh release download v1.4.323 -R stablyai/orca -p "$f" -D /c/wd3/old
+            echo "SETUP_OLD=C:\\wd3\\old\\$f" >> "$GITHUB_ENV"
+          fi
+          if [ "${{ matrix.cases }}" = 'files shells' ] && [ -z "$SUFFIX" ]; then
+            gh release download v1.4.324 -R stablyai/orca -p orca-runtime-win32-x64.exe -D /c/wd3/new
+            echo 'ASSET=C:\wd3\new\orca-runtime-win32-x64.exe' >> "$GITHUB_ENV"
+          fi
+          cp lab/wd3/* /c/wd3/tool/
+          cd /c/wd3/tool && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.66.1
+      - name: Test
+        shell: bash
+        working-directory: C:\wd3\tool
+        run: node run.mjs ${{ matrix.cases }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}-${{ matrix.cases }}
+          path: |
+            C:\wd3\*.jsonl
+            C:\wd3\*.png
+          if-no-files-found: ignore

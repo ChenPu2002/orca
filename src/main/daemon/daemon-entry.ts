@@ -1,3 +1,4 @@
+import { labMark } from '../../shared/lab/lab-mark'
 import { bootstrapHostProcess } from '../pty/host-env/host-process-bootstrap'
 import { parseArgs } from './launch/daemon-command-arguments'
 import { randomUUID } from 'node:crypto'
@@ -54,6 +55,7 @@ import { setDaemonProcessName } from './daemon-process-name'
 import { startIdleMallocTrim } from '../memory/idle-malloc-trim'
 
 async function main(): Promise<void> {
+  labMark('daemon 0 main')
   bootstrapHostProcess('daemon-entry')
   // The parent closes startup stderr after readiness; later EPIPE errors must not kill the daemon.
   process.stderr.on('error', () => {})
@@ -294,13 +296,16 @@ async function main(): Promise<void> {
   shutdownDeadline.exitIfStarted()
   deathWatch?.start()
 
+  labMark('daemon 1 listening')
   reportDaemonReady(readyIdentity, daemonLog)
 
   if (process.platform === 'linux' && daemonScope) {
     // Warm the scoped detached Rust PTY host and bound slice off the first-terminal path.
     void warmDetachedRustPtyHost()
   }
+  labMark('daemon 2 before warm')
   warmWindowsConptyOnce()
+  labMark('daemon 3 after warm')
   startIdleMallocTrim()
   // Log native-addon availability without stderr and pay dlopen cost before the first teardown.
   if (process.platform === 'win32') {

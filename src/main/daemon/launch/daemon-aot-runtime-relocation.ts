@@ -1,3 +1,4 @@
+import { labMark } from '../../../shared/lab/lab-mark'
 import { createHash, randomUUID } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { copyFile, mkdir, rename, rm, stat } from 'node:fs/promises'
@@ -116,12 +117,14 @@ export async function resolveAotDaemonExecutablePath(options: {
     return desktopAotRuntime
   }
   try {
+    labMark('bun copy 0 start')
     const sourceStat = await stat(desktopAotRuntime)
     const sourceSha256 = await resolveBundledSourceSha256(
       desktopAotRuntime,
       sourceStat.size,
       sourceStat.mtimeMs
     )
+    labMark('bun copy 1 installed file hashed')
     const targetPath = join(
       getDaemonHostRootDir(),
       getAppEnvironment().getVersion(),
@@ -132,22 +135,28 @@ export async function resolveAotDaemonExecutablePath(options: {
       return undefined
     }
     const existingStat = await stat(targetPath).catch(() => null)
+    if (existingStat && process.env.ORCA_LAB_SKIP === 'copy') {
+      return targetPath
+    }
     if (
       existingStat &&
       existingStat.size === sourceStat.size &&
       (await hashFileSha256(targetPath).catch(() => null)) === sourceSha256
     ) {
+      labMark('bun copy 2 copy hashed')
       return targetPath
     }
     await mkdir(dirname(targetPath), { recursive: true })
     const tmpPath = `${targetPath}.relocate.${String(process.pid)}.${randomUUID().slice(0, 8)}.tmp`
     try {
       await copyFile(desktopAotRuntime, tmpPath)
+      labMark('bun copy 2 file copied')
       // Re-hash the staged copy so a concurrent install update can never publish mismatched bytes.
       if ((await hashFileSha256(tmpPath)) !== sourceSha256) {
         await rm(tmpPath, { force: true }).catch(() => {})
         return undefined
       }
+      labMark('bun copy 3 new copy hashed')
       await rename(tmpPath, targetPath)
       return targetPath
     } catch {

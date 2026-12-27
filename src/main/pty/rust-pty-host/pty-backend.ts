@@ -1,3 +1,4 @@
+import { labMark } from '../../../shared/lab/lab-mark'
 import type * as pty from 'node-pty'
 import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-executable'
 import { registerWslConsolePtyBackend } from '../../wsl/discovery/wsl-console-running-distros'
@@ -113,6 +114,7 @@ export async function getSharedRustPtyHostClient(options?: {
   const epoch = shutdownEpoch
   const noClient = (skippedPrivate = false) => ({ client: null, skippedPrivate })
   sharedClientInitCanFallbackPrivate = !options?.skipPrivateFallback
+  labMark('host 0 wanted')
   sharedClientInit = (async () => {
     const candidates = await resolveRustPtyHostBinaryCandidates()
     if (candidates.length === 0) {
@@ -140,6 +142,7 @@ export async function getSharedRustPtyHostClient(options?: {
         if (!client) {
           return noClient(true)
         }
+        labMark('host 1 connected')
         const ok = await client.ping(INITIAL_HOST_PING_TIMEOUT_MS)
         if (!ok || epoch !== shutdownEpoch) {
           if (!ok) {
@@ -160,6 +163,7 @@ export async function getSharedRustPtyHostClient(options?: {
           return noClient()
         }
         launchStatus.resetRustPtyHostFailureCache()
+        labMark('host 2 ready')
         sharedClient = client
         launchStatus.recordRustPtyHostLaunchStatus('launched', 'ok', true)
         return { client, skippedPrivate: false }

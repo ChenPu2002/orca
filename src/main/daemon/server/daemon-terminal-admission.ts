@@ -1,3 +1,4 @@
+import { labMark } from '../../../shared/lab/lab-mark'
 import { performance } from 'node:perf_hooks'
 import type { BackgroundTransientFactRelay } from '../transport/stream/daemon-background-transient-facts'
 import type { DaemonClientConnections } from './daemon-client-connections'
@@ -88,6 +89,7 @@ export class DaemonTerminalAdmission {
       this.options.requestEndpointRetirement()
       throw new DaemonConnectionError('endpoint_lost')
     }
+    labMark('daemon 4 terminal asked')
     this.createOrAttachInFlight++
     let routedSessionId = payload.sessionId
     let result: CreateOrAttachResult
@@ -121,6 +123,7 @@ export class DaemonTerminalAdmission {
       if (typeof payload.xtermFastPath === 'boolean') {
         setXtermFastPath(payload.xtermFastPath)
       }
+      labMark('daemon 5 spawn prepared')
       result = await this.options.host.createOrAttach({
         sessionId: payload.sessionId,
         cols: payload.cols,

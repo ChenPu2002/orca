@@ -1,3 +1,4 @@
+import { labMark } from '../../../shared/lab/lab-mark'
 import { runHostDaemonLaunch } from '../../host/host-shutdown-state'
 import { randomUUID } from 'node:crypto'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
@@ -47,6 +48,7 @@ export function createOutOfProcessLauncher(
   }) =>
     runHostDaemonLaunch(async (signal) => {
       signal.throwIfAborted()
+      labMark('launch 0 asked')
       // Adoption and preflight share one absolute recovery budget.
       const launchStartedAtMs = Date.now()
       const recoveryDeadlineMs = launchStartedAtMs + DAEMON_RECOVERY_BUDGET_MS
@@ -67,6 +69,7 @@ export function createOutOfProcessLauncher(
           recoveryDeadlineMs,
           onLiveOwnerObserved
         )
+      labMark('launch 1 no daemon to adopt')
       const leaseBase = { socketPath, tokenPath, pidPath, onLiveOwnerObserved }
       const leaseHandle = (
         handle: DaemonProcessHandle,
@@ -153,7 +156,9 @@ export function createOutOfProcessLauncher(
           ) {
             return { kind: 'declined' as const, reason: macResult.reason }
           }
+          labMark('launch 2 replacement check done')
           const relocatedHost = await materializeRelocatedDaemonHost()
+          labMark('launch 3 host copy checked')
           void (overrides.pruneStaging && pruneDaemonHostStaging())
           const [fdClosingExec, rustPtyHostBin] = await Promise.all([
             resolveDaemonFdClosingExec(),
@@ -162,6 +167,7 @@ export function createOutOfProcessLauncher(
               : childSpawn.resolveAotDaemonRustPtyHostBin(entryPath, relocatedHost?.execPath)
           ])
           signal?.throwIfAborted()
+          labMark('launch 4 terminal host path')
           const launched = await launchedChild.launchDaemonChild(
             {
               ...targetParams,

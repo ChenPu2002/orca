@@ -1,0 +1,12 @@
+Written before any run. Bun and Node arms use the same installer built from the fix.
+1 A real uninstall with terminals open: 60 s at most, exit 0; daemon, hosts and every shell and
+  nested child gone; daemon-host-profiles and the install folder gone. Also with the app open.
+2 An update (--updated /S) with terminals open: the same shells answer afterwards, both over the
+  same build and from published 1.4.324.
+3 Two installs: what ends and what stays must be the same on both arms, and the other install's
+  copies stay on disk and it can open a terminal again.
+4 A process outside the folder, in a folder with a longer name, and one of another profile path that
+  belongs to another user folder, all survive.
+5 No visible window during the uninstall.
+6 1.4.324 with the Bun daemon is the control: it must still show the leftovers, or the test is blind.
+A case that did not run is "not tested".

@@ -1,3 +1,4 @@
+import { labMark } from '../../../shared/lab/lab-mark'
 import type { Writable } from 'node:stream'
 import { RustPtyHandle, type RustPtyBridgeTransport } from './rust-pty-handle'
 import {
@@ -218,6 +219,7 @@ export class RustPtyHostClient {
     args: string[],
     options: RustPtySpawnOptions = {}
   ): Promise<RustPtyHandle> {
+    labMark('shell 0 asked')
     return spawnRustPtyOverRpc({
       ptyId: this.nextPtyId++,
       file,
@@ -264,6 +266,7 @@ export class RustPtyHostClient {
   }
 
   private dispatchEvent(ptyId: number, event: BufferedPtyEvent): void {
+    labMark('shell 1 first output')
     const queued = this.earlyEvents.get(ptyId)
     if (queued) {
       queued.push(event)

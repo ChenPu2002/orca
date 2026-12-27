@@ -28,6 +28,7 @@ const measure = async (o, k) => {
     add(`${k}: app window ms`, o.windowMs)
     const t = await o.create()
     add(`${k}: launch to first prompt ms`, Date.now() - t0)
+    await scan(o, k)
     for (let c = 0; c < 3; c++) {
       const r = cli(o, ['terminal', 'list', '--json'])
       need(r.status === 0, `orca: ${j(r)}`)
@@ -46,6 +47,32 @@ const measure = async (o, k) => {
     await o.quit()
   }
 }
+/** 200 chats, so the scanner has real work. */
+const chats = (o) => {
+  const dir = join(o.ud, 'home', '.claude', 'projects', 'C--wd3-lab')
+  fs.mkdirSync(dir, { recursive: true })
+  for (let i = 0; i < 200; i++) {
+    const id = `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`
+    const line = (n) =>
+      JSON.stringify({ type: n % 2 ? 'assistant' : 'user', sessionId: id, cwd: 'C:\\wd3\\lab', uuid: `${id}-${n}`, timestamp: new Date(1.79e12 + i * 1e6 + n * 1000).toISOString(), message: { role: n % 2 ? 'assistant' : 'user', content: n % 2 ? [{ type: 'text', text: 'answer '.repeat(60) }] : `question ${i} ${n}` } })
+    fs.writeFileSync(join(dir, `${id}.jsonl`), Array.from({ length: 200 }, (_, n) => line(n)).join('\n'))
+  }
+  return o
+}
+const scan = async (o, k) => {
+  const t0 = Date.now()
+  const r = await o.rpc('aiVault.listSessions', { limit: 300 }, 120000)
+  need(r.sessions.length >= 200, `only ${r.sessions.length} chats: ${j(r, 600)}`)
+  add(`${k}: first chat list ms`, Date.now() - t0)
+  const t1 = Date.now()
+  await o.rpc('aiVault.listSessions', { limit: 300, force: true }, 120000)
+  add(`${k}: chat list again ms`, Date.now() - t1)
+  const who = procs().filter((p) => /scanner|ai-vault|aiVault|session-scan/i.test(p.cmd ?? '') && /orca/i.test(p.name))
+  need(who.length > 0, 'no scanner process')
+  add(`${k}: scanner private MB`, Number(who[0].priv) / 1048576)
+  scanners[k] = who[0].exe
+}
+const scanners = {}
 const put = (setup, version) => {
   const r = L.install(setup)
   need(r.exit === 0 && r.version === version, j(r))
@@ -54,12 +81,12 @@ const put = (setup, version) => {
 const w = await L.watcher('missing')
 await check('today: 1.4.324', async () => {
   put(process.env.SETUP_NEW, '1.4.324')
-  const a = new Orca(newProfile('node'))
+  const a = chats(new Orca(newProfile('node')))
   await measure(a, '1.4.324 with its file')
   a.destroy()
   await sleep(1500)
   fs.rmSync(RUNTIME, { force: true, maxRetries: 8, retryDelay: 500 })
-  const o = new Orca(newProfile('node'))
+  const o = chats(new Orca(newProfile('node')))
   await o.open()
   await until('downloaded copy', () => fs.existsSync(copyOf(o, '1.4.324')), 120000)
   await o.quit()
@@ -70,20 +97,12 @@ await check('today: 1.4.324', async () => {
 })
 await check('fixed build', async () => {
   put(process.env.SETUP_FIX, '1.4.325')
-  const a = new Orca(newProfile('node'))
-  await check('with its file: helpers run on the bundled one', async () => {
-    await a.open()
-    await a.create()
-    let seen
-    await until('a helper on the bundled file', () => (seen = helpers()).some(([exe]) => exe?.toLowerCase() === RUNTIME.toLowerCase()), 60000)
-    await a.quit()
-    return seen
-  })
+  const a = chats(new Orca(newProfile('node')))
   await measure(a, 'fixed with its file')
   a.destroy()
   await sleep(1500)
   fs.rmSync(RUNTIME, { force: true, maxRetries: 8, retryDelay: 500 })
-  const o = new Orca(newProfile('node'))
+  const o = chats(new Orca(newProfile('node')))
   const old = copyOf(o, '1.4.325')
   fs.mkdirSync(join(old, '..'), { recursive: true })
   fs.writeFileSync(join(old, '..', '.cli-enabled'), '1\n')
@@ -132,6 +151,13 @@ await check('fixed build', async () => {
   })
   await measure(o, 'fixed, file missing, on Node')
   o.destroy()
+})
+say('SCANNERS', j(scanners, 2000))
+await check('the chat scanner ran on the file each arm is about', () => {
+  const low = (x) => (x ?? '').toLowerCase()
+  need(low(scanners['1.4.324 with its file']) === low(RUNTIME) && low(scanners['fixed with its file']) === low(RUNTIME), 'bundled arms')
+  need(low(scanners['1.4.324 file missing, downloaded copy']).includes('\\runtime\\bun-aot\\1.4.324\\') && /profile|p\\/.test(low(scanners['1.4.324 file missing, downloaded copy'])), 'downloaded arm')
+  need(low(scanners['fixed, file missing, on Node']).endsWith('\\orca.exe'), 'Node arm')
 })
 for (const [k, v] of Object.entries(out).toSorted()) {
   say('NUM', k, j(stat(v)))

@@ -16,6 +16,7 @@ import {
 import { remoteVisibleHistory } from './bot-group-remote-question'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { BotGroupStore } from './bot-group-store'
+import { reserveGroupTurns } from './bot-group-turn-reservation'
 import { presentBotGroupPageMessage } from './bot-group-turn-rows'
 
 // What keeps a group's paired roster, remote answers and image refs through a rollback, and how a
@@ -252,5 +253,28 @@ describe('answers from another computer', () => {
       botGroupContext(history, new Map(), { remoteKey: botGroupRemoteKey({ ...ATLAS, botId }) })
     expect(contextOf('bot-1')).toContain('Green on main.')
     expect(contextOf(ATLAS.botId)).toContain('Note 42.')
+  })
+
+  it('is read by the next member asked when it arrives during a send, far below its question', async () => {
+    const { groups, group, arrive } = room()
+    for (let index = 1; index <= 40; index += 1) {
+      const author = { kind: 'bot' as const, id: 'juno', name: 'Juno' }
+      const text = `Report ${index}.`
+      groups.store.append({
+        id: `own-${index}`,
+        groupId: group.id,
+        author,
+        text,
+        createdAt: 3,
+        turns: []
+      })
+    }
+    // Asked right after the wait for the members' chats.
+    const { history } = await reserveGroupTurns(groups, group, undefined, [], [], undefined, () => {
+      arrive('q-1', 'Green on main.')
+      remoteRoomMailArrived(groups, group.id)
+      return true
+    })
+    expect(history.at(-1)?.id).toBe('reply:q-1')
   })
 })

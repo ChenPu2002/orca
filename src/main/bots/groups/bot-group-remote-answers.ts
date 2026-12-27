@@ -76,13 +76,13 @@ type WaitingAnswer = { postId: string; requestId: string; row: MessageRow }
  * Only mail the relay brought home on this room's own conversation with that computer counts; the
  * other computer threads its answers and its "won't answer" notice on the question's id. A read
  * looks up only questions without an answer; `arrived` mail may also hold later answers to others.
- * `outdated`: the room holds more than `messages` now. `failed`: mail to try again.
+ * `outdated`: the room holds more than `messages` now. `tried`: mail placed, or left for a retry.
  */
 export function placeRemoteAnswers(
   groups: BotGroupRuntime,
   messages: readonly BotGroupMessage[],
   arrived = false
-): { outdated: boolean; failed: ReadonlySet<string> } {
+): { outdated: boolean; tried: ReadonlySet<string> } {
   const db = groups.runtime.getOrchestrationDb()
   const waiting = messages.flatMap(({ id: postId, groupId, remoteAsks = [] }) =>
     remoteAsks.flatMap(({ environmentId, requestId, reply }): WaitingAnswer[] =>
@@ -91,14 +91,14 @@ export function placeRemoteAnswers(
             .listBotGroupRemoteAnswerMessages(
               botGroupRoomMailAddress(groupId),
               environmentId,
-              requestId
+              requestId,
+              reply?.kind === 'answer'
             )
             .map((row) => ({ postId, requestId, row }))
         : []
     )
   )
   let outdated = false
-  const failed = new Set<string>()
   for (const answer of waiting.sort((a, b) => a.row.sequence - b.row.sequence)) {
     try {
       groups.store.transaction(() => {
@@ -108,11 +108,10 @@ export function placeRemoteAnswers(
         }
       })
     } catch (error) {
-      failed.add(answer.row.id)
       console.warn('[bot-groups] could not place a remote member answer', error)
     }
   }
-  return { outdated, failed }
+  return { outdated, tried: new Set(waiting.map(({ row }) => row.id)) }
 }
 
 /** The first answer stands under its post while that is the room's newest line, as a local member's
@@ -230,8 +229,8 @@ export function remoteRoomMailArrived(groups: BotGroupRuntime, groupId: string):
         posts.set(place.post.id, place.post)
       }
     }
-    const { failed } = placeRemoteAnswers(groups, [...posts.values()], true)
-    settled.push(...placed.filter((id) => !failed.has(id)))
+    const { tried } = placeRemoteAnswers(groups, [...posts.values()], true)
+    settled.push(...placed.filter((id) => !tried.has(id)))
     if (settled.length > 0) {
       db.inbox.markAsRead(settled, { kind: 'orca' })
     }

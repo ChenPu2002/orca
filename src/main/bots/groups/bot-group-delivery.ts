@@ -294,7 +294,11 @@ export function readBotGroup(
   const group = groups.store.room(groupId, threadId)
   const read = () => groups.store.roomMessages(groupId, threadId, 40, beforeSequence)
   const stored = read()
-  const messages = placeRemoteAnswers(groups, stored).outdated ? read() : stored
+  const { outdated } = placeRemoteAnswers(groups, stored)
+  const messages = outdated ? read() : stored
+  if (outdated) {
+    groups.changed(groupId)
+  }
   settleDeadGroupMailTurns(groups, messages)
   const page = presentPageAnswers(messages).map(presentBotGroupPageMessage)
   let start = page.length

@@ -27,7 +27,8 @@ export async function reserveGroupTurns(
   history: BotGroupMessage[]
   completed: Awaited<ReturnType<typeof completedGroupReplies>>
 }> {
-  const read = (limit = 40) => groups.store.roomMessages(group.id, threadId, limit)
+  const read = () => groups.store.roomMessages(group.id, threadId, 40)
+  const appended = groups.store.watchAppends()
   const page = read()
   const neverReached = new Set<string>()
   const completed = await completedGroupReplies(
@@ -42,11 +43,7 @@ export async function reserveGroupTurns(
     return { turns: [], contexts, history: [], completed }
   }
   // Remote answers that arrived during that read are in this context, also as newer lines.
-  const history =
-    placeRemoteAnswers(groups, page).outdated ||
-    (page.some((message) => message.remoteAsks) && read(1)[0]?.sequence !== page.at(-1)?.sequence)
-      ? read()
-      : page
+  const history = placeRemoteAnswers(groups, page).outdated || appended() ? read() : page
   const turns = botIds.flatMap((botId) => {
     const bot = bots.find((bot) => bot.id === botId)
     const member = group.members.find((member) => member.botId === botId)

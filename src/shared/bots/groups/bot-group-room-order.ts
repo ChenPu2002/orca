@@ -82,6 +82,13 @@ const drawsNothing = (message: BotGroupMessage) =>
     ({ reply, outcome, answer }) => reply === null && outcome === 'success' && answer === undefined
   )
 
+/** Whether the phone says over a row who asked or followed up. An answer from another computer names
+ *  its member itself. */
+export const phoneRowHasPeerLine = (row: BotGroupRoomRow): boolean =>
+  !(row.fromItems && row.turns.length === 1) &&
+  !(row.question && !row.answeredBy) &&
+  !row.remoteAsks?.length
+
 /** Whether a row is this post, or draws this turn. */
 export const botGroupRowHolds = ({ id, turns }: BotGroupMessage, wanted: string): boolean =>
   id === wanted || turns.some(({ operationId }) => operationId === wanted)

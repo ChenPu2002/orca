@@ -1,4 +1,7 @@
-import type { BotGroupRoomRow } from '../../../src/shared/bots/groups/bot-group-room-order'
+import {
+  phoneRowHasPeerLine,
+  type BotGroupRoomRow
+} from '../../../src/shared/bots/groups/bot-group-room-order'
 // One post in a group room: the owner's message or a member's request line, the turns it started, and
 // its questions to bots on paired computers.
 import { useCallback, useMemo, useSyncExternalStore, type ComponentProps } from 'react'
@@ -108,10 +111,9 @@ export function MobileBotGroupPost({
             <MobileNativeChatMessageTime timestamp={message.createdAt} fontScale={fontScale} />
           </View>
         </View>
-      ) : (message.fromItems && message.turns.length === 1) ||
-        (message.question && !message.answeredBy) ? null : (
+      ) : phoneRowHasPeerLine(message) ? (
         <MobileBotGroupPeerRequestLine message={message} fontScale={fontScale} />
-      )}
+      ) : null}
       {message.turns.map((turn) => (
         <MobileBotGroupLiveTurn
           key={turn.operationId}

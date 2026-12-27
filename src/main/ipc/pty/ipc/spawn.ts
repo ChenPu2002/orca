@@ -66,8 +66,9 @@ export function installPtySpawnIpcHandler(deps: PtySpawnIpcDeps): void {
       if (startupPromise) {
         if (overlapDeferredInit) {
           // Overlap cold daemon startup with independent pane/agent launch preflight before provider lookup.
-          startupPromise.catch(() => {})
-          return await runPtyIpcSpawn(deps, args, startupPromise, mayAttach)
+          const admitted = startupPromise.then(assertTerminalAccess)
+          admitted.catch(() => {})
+          return await runPtyIpcSpawn(deps, args, admitted, mayAttach)
         }
         await startupPromise
         assertTerminalAccess()

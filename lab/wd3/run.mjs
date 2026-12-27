@@ -541,10 +541,16 @@ const cases = {
     ensureNew()
     await both(
       async (arm, o) => {
-        await o.open()
+        const made = spawnSync('wsl.exe', ['-d', 'Ubuntu', '--exec', 'mkdir', '-p', `/root/${arm}/proj`], { encoding: 'utf8', windowsHide: true })
+      need(made.status === 0, `mkdir in WSL: ${made.stderr}`)
+      o.proj = `\\\\wsl.localhost\\Ubuntu\\root\\${arm}\\proj`
+      say(arm, 'folder reachable', fs.existsSync(o.proj))
+      await o.open()
         const t = await check(`${arm} wsl.exe shell opens and answers`, async () => {
           cases.w = await o.create('wsl.exe', 120000)
-          return cases.w.promptMs
+          say(arm, 'processes', j(o.family().map((p) => p.name)), 'daemon', j(o.daemon()))
+        say(arm, 'wsl processes', j(procs().filter((p) => /wsl|orca/i.test(p.name)).map((p) => [p.name, (p.cmd ?? '').slice(0, 160)]), 3000))
+        return cases.w.promptMs
         })
         if (t) {
           await check(`${arm} wsl.exe Ctrl+C`, async () => {

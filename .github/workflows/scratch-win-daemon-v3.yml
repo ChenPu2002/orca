@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: scratch-win-daemon-v3-b
+  group: scratch-win-daemon-v3-c
   cancel-in-progress: true
 env:
   ORCA_BACKGROUND_LAUNCH: '1'
@@ -21,8 +21,6 @@ jobs:
       matrix:
         include:
           - { os: windows-2022, cases: wsl }
-          - { os: windows-2025, cases: uninstall }
-          - { os: windows-2025, cases: memory }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
